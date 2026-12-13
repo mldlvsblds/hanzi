@@ -282,3 +282,9 @@ ul.words li:first-child { border-top: 0; }
 .gfb-ans p { margin: 4px 0 0; }
 .gdone h1 { font-size: 1.8rem; }
 @media (max-width: 380px) { .nav a { font-size: .66rem; } .nav a span { font-size: 1.2rem; } }
+
+/* ---------- writing feedback ---------- */
+.stroke-msg { text-align: center; min-height: 1.4em; margin: 8px 0 0; font-size: .95rem; font-weight: 600; color: var(--muted); }
+.stroke-msg.warn { color: var(--blk-x); }
+.strict-toggle { display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; margin: 6px 0 16px; font-size: .92rem; }
+.strict-toggle input { width: 20px; height: 20px; min-height: 0; accent-color: var(--accent); }

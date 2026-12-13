@@ -374,7 +374,10 @@ routes.write = (id) => {
       <button class="btn small primary" id="next">Next →</button>
     </div>
     <div class="grid-box write-box" id="wbox"><svg class="grid" viewBox="0 0 100 100" aria-hidden="true"><path d="M0 0L100 100M100 0L0 100M50 0V100M0 50H100"/></svg><div id="wtarget"><p class="muted pad">Loading strokes…</p></div></div>
-    <p class="feedback" id="fb" aria-live="polite"></p>`;
+    <p class="stroke-msg" id="smsg" aria-live="polite"></p>
+    <p class="feedback" id="fb" aria-live="polite"></p>
+    <label class="strict-toggle"><input type="checkbox" id="strict" ${strictWrite() ? 'checked' : ''}> Strict checking <span class="muted small">(exact position and stroke direction, like an exam)</span></label>`;
+    $('#strict').onchange = e => { store.set('strictWrite', e.target.checked); show(); };
     $('#wmodes').onclick = e => { const b = e.target.closest('button'); if (b) { writeMode = b.dataset.m; store.set('writeMode', writeMode); show(); } };
     $('#next').onclick = () => { i++; show(); };
     $('#redo').onclick = show;
@@ -388,13 +391,14 @@ routes.write = (id) => {
         $('#fb').innerHTML = total === 0 ? '✨ Perfect!' : `Done — ${total} mistake${total > 1 ? 's' : ''}.`;
         speak(w.h);
       },
-      hintBtn: $('#hint'),
+      hintBtn: $('#hint'), msgEl: $('#smsg'),
     });
   };
   show();
 };
+const strictWrite = () => store.get('strictWrite', false);
 // Writes all characters of a word one after another in one box.
-function writeWord(target, box, w, { outline, onChar, onDone, hintBtn }) {
+function writeWord(target, box, w, { outline, onChar, onDone, hintBtn, msgEl }) {
   const chars = hanChars(w.h);
   const size = Math.max(220, Math.min(box.clientWidth || 300, 360, window.innerHeight - 330));
   box.style.width = box.style.height = size + 'px';
@@ -411,9 +415,28 @@ function writeWord(target, box, w, { outline, onChar, onDone, hintBtn }) {
     writers.push(writer);
     quiz();
   };
+  // Forgiving (default): tolerant of where/how big you write (tested: smaller, off-centre and wobbly
+  // characters pass, wrong stroke ORDER is still rejected), accepts reversed strokes with a note,
+  // and moves on after 3 misses. Strict: close to the textbook shape, direction must be right.
+  const strict = strictWrite();
+  let backwards = 0;
+  const say = (html, cls = '') => { if (msgEl) { msgEl.className = 'stroke-msg ' + cls; msgEl.innerHTML = html; } };
   const quiz = () => writer.quiz({
-    showHintAfterMisses: 3, highlightOnComplete: true, leniency: 1.1,
+    highlightOnComplete: true, showHintAfterMisses: 2,
+    leniency: strict ? 1.2 : 1.8, acceptBackwardsStrokes: !strict, markStrokeCorrectAfterMisses: strict ? false : 3,
+    onMistake: d => {
+      const n = d.strokeNum + 1, of = d.strokesRemaining + d.strokeNum;
+      if (d.isBackwards) say(`↩️ Right stroke, wrong direction: draw stroke ${n} the other way.`, 'warn');
+      else if (!strict && d.mistakesOnStroke >= 2) say(`Stroke ${n} of ${of} is glowing: follow it. One more miss and it's filled in for you.`, 'warn');
+      else say(`Not quite: that isn't stroke ${n} of ${of}. ${d.mistakesOnStroke >= 2 ? 'It is glowing now.' : 'Check the stroke order.'}`, 'warn');
+    },
+    onCorrectStroke: d => {
+      if (d.isBackwards) { backwards++; say(`✓ Counted, but stroke ${d.strokeNum + 1} usually goes the other way.`, 'warn'); }
+      else if (d.mistakesOnStroke >= 3) say(`Filled in for you. Watch the order in 💡 Show.`, 'warn');
+      else say('');
+    },
     onComplete: ({ totalMistakes }) => {
+      totalMistakes += backwards; backwards = 0;
       total += totalMistakes; noteChar(chars[k], totalMistakes);
       onChar && onChar(k, chars[k], totalMistakes);
       k++;
@@ -699,14 +722,15 @@ async function runQuiz(title, seq, isMock) {
       body.innerHTML = `${sec}<div class="prompt"><p class="q">Write the hanzi:</p><p class="big-m">${esc(w.p)} ${audioBtn(w.h)}</p><p class="muted">${esc(w.m)}</p></div>
         <div class="progress-chars" id="pc">${hanChars(w.h).map((c, k) => `<span class="${k ? '' : 'cur'}">？</span>`).join('')}</div>
         <div class="row center tight"><button class="btn small" id="hint">💡 Show strokes</button><button class="btn small" id="giveup">I don't know</button></div>
-        <div class="grid-box write-box" id="wbox"><svg class="grid" viewBox="0 0 100 100" aria-hidden="true"><path d="M0 0L100 100M100 0L0 100M50 0V100M0 50H100"/></svg><div id="wtarget"></div></div>`;
+        <div class="grid-box write-box" id="wbox"><svg class="grid" viewBox="0 0 100 100" aria-hidden="true"><path d="M0 0L100 100M100 0L0 100M50 0V100M0 50H100"/></svg><div id="wtarget"></div></div>
+        <p class="stroke-msg" id="smsg" aria-live="polite"></p>`;
       let over = false;
       const end = (ok, msg) => { if (over) return; over = true; $('.row.center', body)?.remove(); record(ok); finish(`<p>${ok ? '✅' : '❌'} ${msg} <b class="opt-h">${esc(w.h)}</b> ${esc(w.p)}</p>`); };
       writeWord($('#wtarget'), $('#wbox'), w, {
         outline: false,
         onChar: (k, c, m) => { const s = $$('#pc span'); s[k].textContent = c; s[k].className = m ? 'ok-ish' : 'ok'; s[k + 1]?.classList.add('cur'); },
         onDone: (total, revealed) => end(!revealed && total <= 2 * n, revealed ? 'You used a hint.' : total ? `${total} mistake${total > 1 ? 's' : ''}.` : 'Perfect!'),
-        hintBtn: $('#hint'),
+        hintBtn: $('#hint'), msgEl: $('#smsg'),
       });
       $('#giveup').onclick = () => { cleanupWriters(); $('#wtarget').innerHTML = `<div class="answer-h">${esc(w.h)}</div>`; end(false, 'Answer:'); };
     }
