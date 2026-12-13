@@ -1,0 +1,196 @@
+// =====================================================================
+//  EXAMPLE SENTENCES shown on the back of flashcards.
+//  Format:   word | sentence | pinyin | English
+//  Words without a line here use a matching example from grammar.json.
+//  After adding lines, run:  python3 tools/make_audio.py
+// =====================================================================
+您 | 您好！您是王老师吗？ | Nín hǎo! Nín shì Wáng lǎoshī ma? | Hello! Are you Teacher Wang?
+对不起 | 对不起，我不会说汉语。 | Duìbuqǐ, wǒ bú huì shuō Hànyǔ. | Sorry, I can't speak Chinese.
+没关系 | ——对不起！——没关系。 | —Duìbuqǐ! —Méi guānxi. | —Sorry! —That's OK.
+谢谢 | 谢谢你，老师！ | Xièxie nǐ, lǎoshī! | Thank you, teacher!
+不客气 | ——谢谢！——不客气。 | —Xièxie! —Bú kèqi. | —Thanks! —You're welcome.
+再见 | 老师，再见！明天见！ | Lǎoshī, zàijiàn! Míngtiān jiàn! | Goodbye, teacher! See you tomorrow!
+中国人 | 我的老师是中国人。 | Wǒ de lǎoshī shì Zhōngguórén. | My teacher is Chinese.
+李月 | 李月是我的同学。 | Lǐ Yuè shì wǒ de tóngxué. | Li Yue is my classmate.
+四 | 我家有四口人。 | Wǒ jiā yǒu sì kǒu rén. | There are four people in my family.
+五 | 我女儿今年五岁。 | Wǒ nǚ'ér jīnnián wǔ suì. | My daughter is five this year.
+六 | 现在六点。 | Xiànzài liù diǎn. | It's six o'clock now.
+七 | 一个星期有七天。 | Yí ge xīngqī yǒu qī tiān. | A week has seven days.
+中国菜 | 我很喜欢吃中国菜。 | Wǒ hěn xǐhuan chī Zhōngguó cài. | I really like eating Chinese food.
+米饭 | 我想吃米饭。 | Wǒ xiǎng chī mǐfàn. | I'd like to eat rice.
+那儿 | 你的书在那儿。 | Nǐ de shū zài nàr. | Your book is over there.
+吃饭 | 我们去饭馆吃饭吧。 | Wǒmen qù fànguǎn chī fàn ba. | Let's go eat at a restaurant.
+住 | 你住在哪儿？ | Nǐ zhù zài nǎr? | Where do you live?
+小姐 | 王小姐，你好！ | Wáng xiǎojiě, nǐ hǎo! | Hello, Miss Wang!
+爱 | 我爱我的妈妈。 | Wǒ ài wǒ de māma. | I love my mom.
+水果 | 你喜欢吃什么水果？ | Nǐ xǐhuan chī shénme shuǐguǒ? | What fruit do you like?
+水 | 我想喝水。 | Wǒ xiǎng hē shuǐ. | I'd like to drink some water.
+喂 | 喂，你好！我是大卫。 | Wéi, nǐ hǎo! Wǒ shì Dàwèi. | Hello? Hi! This is David.
+也 | 我也是学生。 | Wǒ yě shì xuésheng. | I'm a student too.
+给 | 明天我给你打电话。 | Míngtiān wǒ gěi nǐ dǎ diànhuà. | I'll call you tomorrow.
+打电话 | 我在给妈妈打电话。 | Wǒ zài gěi māma dǎ diànhuà. | I'm calling my mom.
+东西 | 你想买什么东西？ | Nǐ xiǎng mǎi shénme dōngxi? | What do you want to buy?
+一点儿 | 我会说一点儿汉语。 | Wǒ huì shuō yìdiǎnr Hànyǔ. | I can speak a little Chinese.
+看见 | 你看见我的杯子了吗？ | Nǐ kànjiàn wǒ de bēizi le ma? | Have you seen my cup?
+先生 | 李先生是医生。 | Lǐ xiānsheng shì yīshēng. | Mr. Li is a doctor.
+开 | 我爸爸会开车。 | Wǒ bàba huì kāi chē. | My dad can drive.
+回来 | 他什么时候回来？ | Tā shénme shíhou huílai? | When is he coming back?
+分钟 | 请等我五分钟。 | Qǐng děng wǒ wǔ fēnzhōng. | Please wait five minutes for me.
+啊 | 这个菜很好吃啊！ | Zhège cài hěn hǎochī a! | This dish is really tasty!
+大学 | 我在北京大学学习汉语。 | Wǒ zài Běijīng Dàxué xuéxí Hànyǔ. | I study Chinese at Peking University.
+高兴 | 认识你很高兴。 | Rènshi nǐ hěn gāoxìng. | Nice to meet you.
+听 | 我喜欢听中国歌。 | Wǒ xǐhuan tīng Zhōngguó gē. | I like listening to Chinese songs.
+觉得 | 我觉得汉语很有意思。 | Wǒ juéde Hànyǔ hěn yǒu yìsi. | I think Chinese is really interesting.
+为什么 | 你为什么不去？ | Nǐ wèi shénme bú qù? | Why aren't you going?
+踢足球 | 我们下午去踢足球吧。 | Wǒmen xiàwǔ qù tī zúqiú ba. | Let's go play soccer this afternoon.
+它 | 我有一只猫，它很小。 | Wǒ yǒu yì zhī māo, tā hěn xiǎo. | I have a cat; it's very small.
+生病 | 他生病了，今天没来。 | Tā shēng bìng le, jīntiān méi lái. | He's sick and didn't come today.
+每 | 我每天学习汉语。 | Wǒ měi tiān xuéxí Hànyǔ. | I study Chinese every day.
+早上 | 你早上几点起床？ | Nǐ zǎoshang jǐ diǎn qǐ chuáng? | What time do you get up in the morning?
+跑步 | 我每天早上跑步。 | Wǒ měi tiān zǎoshang pǎo bù. | I go running every morning.
+起床 | 我七点起床。 | Wǒ qī diǎn qǐ chuáng. | I get up at seven.
+药 | 你吃药了吗？ | Nǐ chī yào le ma? | Did you take your medicine?
+出院 | 他明天出院。 | Tā míngtiān chū yuàn. | He leaves the hospital tomorrow.
+高 | 我哥哥很高。 | Wǒ gēge hěn gāo. | My older brother is very tall.
+米 | 他一米八。 | Tā yì mǐ bā. | He is 1.8 meters tall.
+知道 | 你知道他叫什么名字吗？ | Nǐ zhīdào tā jiào shénme míngzi ma? | Do you know what his name is?
+休息 | 你累了，休息一下吧。 | Nǐ lèi le, xiūxi yíxià ba. | You're tired, rest a bit.
+忙 | 你最近忙吗？ | Nǐ zuìjìn máng ma? | Have you been busy lately?
+时间 | 明天你有时间吗？ | Míngtiān nǐ yǒu shíjiān ma? | Do you have time tomorrow?
+手表 | 这是我的新手表。 | Zhè shì wǒ de xīn shǒubiǎo. | This is my new watch.
+千 | 这个手机三千块。 | Zhège shǒujī sānqiān kuài. | This phone costs 3,000 yuan.
+报纸 | 爸爸在看报纸。 | Bàba zài kàn bàozhǐ. | Dad is reading the newspaper.
+送 | 这是我送你的。 | Zhè shì wǒ sòng nǐ de. | This is a gift from me to you.
+一下 | 请你等一下。 | Qǐng nǐ děng yíxià. | Please wait a moment.
+牛奶 | 我早上喝牛奶。 | Wǒ zǎoshang hē niúnǎi. | I drink milk in the morning.
+房间 | 我的房间不大。 | Wǒ de fángjiān bú dà. | My room isn't big.
+丈夫 | 她丈夫是老师。 | Tā zhàngfu shì lǎoshī. | Her husband is a teacher.
+旁边 | 医院在学校旁边。 | Yīyuàn zài xuéxiào pángbiān. | The hospital is next to the school.
+真 | 你的汉语真好！ | Nǐ de Hànyǔ zhēn hǎo! | Your Chinese is really good!
+粉色 | 她喜欢粉色的衣服。 | Tā xǐhuan fěnsè de yīfu. | She likes pink clothes.
+颜色 | 你喜欢什么颜色？ | Nǐ xǐhuan shénme yánsè? | What color do you like?
+左边 | 左边的那个人是我哥哥。 | Zuǒbian de nàge rén shì wǒ gēge. | The person on the left is my older brother.
+红色 | 我想买红色的杯子。 | Wǒ xiǎng mǎi hóngsè de bēizi. | I want to buy a red cup.
+红 | 她的衣服很红。 | Tā de yīfu hěn hóng. | Her clothes are very red.
+生日 | 今天是我的生日。 | Jīntiān shì wǒ de shēngrì. | Today is my birthday.
+快乐 | 生日快乐！ | Shēngrì kuàilè! | Happy birthday!
+接 | 我去机场接你。 | Wǒ qù jīchǎng jiē nǐ. | I'll pick you up at the airport.
+晚上 | 晚上我们去看电影吧。 | Wǎnshang wǒmen qù kàn diànyǐng ba. | Let's go see a movie tonight.
+非常 | 今天非常热。 | Jīntiān fēicháng rè. | It's extremely hot today.
+开始 | 我们八点开始上课。 | Wǒmen bā diǎn kāishǐ shàng kè. | Our class starts at eight.
+已经 | 我已经吃饭了。 | Wǒ yǐjīng chī fàn le. | I've already eaten.
+长 | 她的头发很长。 | Tā de tóufa hěn cháng. | Her hair is very long.
+两 | 我有两个姐姐。 | Wǒ yǒu liǎng ge jiějie. | I have two older sisters.
+帮 | 你能帮我吗？ | Nǐ néng bāng wǒ ma? | Can you help me?
+介绍 | 我介绍一下，这是我朋友。 | Wǒ jièshào yíxià, zhè shì wǒ péngyou. | Let me introduce: this is my friend.
+外面 | 外面下雨了。 | Wàimiàn xià yǔ le. | It's raining outside.
+准备 | 我准备明天去北京。 | Wǒ zhǔnbèi míngtiān qù Běijīng. | I plan to go to Beijing tomorrow.
+就 | 我家就在前面。 | Wǒ jiā jiù zài qiánmiàn. | My home is just up ahead.
+鱼 | 我不喜欢吃鱼。 | Wǒ bù xǐhuan chī yú. | I don't like eating fish.
+件 | 这件衣服很漂亮。 | Zhè jiàn yīfu hěn piàoliang. | This piece of clothing is very pretty.
+还 | 他还在睡觉。 | Tā hái zài shuì jiào. | He's still sleeping.
+可以 | 我可以坐这儿吗？ | Wǒ kěyǐ zuò zhèr ma? | May I sit here?
+不错 | 这个饭馆很不错。 | Zhège fànguǎn hěn búcuò. | This restaurant is pretty good.
+考试 | 明天有汉语考试。 | Míngtiān yǒu Hànyǔ kǎoshì. | There's a Chinese exam tomorrow.
+咖啡 | 你想喝咖啡还是茶？ | Nǐ xiǎng hē kāfēi háishi chá? | Do you want coffee or tea?
+对 | 老师对我们很好。 | Lǎoshī duì wǒmen hěn hǎo. | The teacher is very nice to us.
+以后 | 下课以后我去商店。 | Xià kè yǐhòu wǒ qù shāngdiàn. | After class I'm going to the shop.
+门 | 请开门！ | Qǐng kāi mén! | Please open the door!
+外 | 门外有一个人。 | Mén wài yǒu yí ge rén. | There's someone outside the door.
+自行车 | 我骑自行车去学校。 | Wǒ qí zìxíngchē qù xuéxiào. | I ride my bike to school.
+羊肉 | 你吃羊肉吗？ | Nǐ chī yángròu ma? | Do you eat lamb?
+面条 | 我想吃面条。 | Wǒ xiǎng chī miàntiáo. | I'd like to eat noodles.
+打篮球 | 他每天下午打篮球。 | Tā měi tiān xiàwǔ dǎ lánqiú. | He plays basketball every afternoon.
+因为 | 因为下雨，所以我没去。 | Yīnwèi xià yǔ, suǒyǐ wǒ méi qù. | Because it rained, I didn't go.
+所以 | 我生病了，所以没去上课。 | Wǒ shēng bìng le, suǒyǐ méi qù shàng kè. | I was sick, so I didn't go to class.
+游泳 | 我喜欢游泳。 | Wǒ xǐhuan yóu yǒng. | I like swimming.
+经常 | 我经常去那个饭馆。 | Wǒ jīngcháng qù nàge fànguǎn. | I often go to that restaurant.
+公斤 | 我想买两公斤苹果。 | Wǒ xiǎng mǎi liǎng gōngjīn píngguǒ. | I'd like to buy two kilos of apples.
+姐姐 | 我姐姐是医生。 | Wǒ jiějie shì yīshēng. | My older sister is a doctor.
+教室 | 老师在教室里。 | Lǎoshī zài jiàoshì li. | The teacher is in the classroom.
+机场 | 机场离这儿很远。 | Jīchǎng lí zhèr hěn yuǎn. | The airport is far from here.
+路 | 这条路很长。 | Zhè tiáo lù hěn cháng. | This road is very long.
+离 | 我家离学校很近。 | Wǒ jiā lí xuéxiào hěn jìn. | My home is close to the school.
+公司 | 爸爸在公司工作。 | Bàba zài gōngsī gōngzuò. | Dad works at a company.
+远 | 你家远吗？ | Nǐ jiā yuǎn ma? | Is your home far?
+公共汽车 | 我坐公共汽车去学校。 | Wǒ zuò gōnggòng qìchē qù xuéxiào. | I take the bus to school.
+小时 | 我每天学习两个小时。 | Wǒ měi tiān xuéxí liǎng ge xiǎoshí. | I study for two hours every day.
+慢 | 请说慢一点儿。 | Qǐng shuō màn yìdiǎnr. | Please speak a bit slower.
+快 | 他跑得很快。 | Tā pǎo de hěn kuài. | He runs very fast.
+过 | 你生日怎么过？ | Nǐ shēngrì zěnme guò? | How will you spend your birthday?
+走 | 我们走吧！ | Wǒmen zǒu ba! | Let's go!
+到 | 我到学校了。 | Wǒ dào xuéxiào le. | I've arrived at school.
+再 | 请再说一次。 | Qǐng zài shuō yí cì. | Please say it again.
+让 | 妈妈让我早点儿睡觉。 | Māma ràng wǒ zǎo diǎnr shuì jiào. | Mom makes me go to bed early.
+告诉 | 请告诉我你的电话。 | Qǐng gàosu wǒ nǐ de diànhuà. | Please tell me your phone number.
+等 | 我在门口等你。 | Wǒ zài ménkǒu děng nǐ. | I'll wait for you at the door.
+找 | 你在找什么？ | Nǐ zài zhǎo shénme? | What are you looking for?
+事情 | 我有一件事情想问你。 | Wǒ yǒu yí jiàn shìqing xiǎng wèn nǐ. | There's something I want to ask you.
+服务员 | 服务员，请给我一杯茶。 | Fúwùyuán, qǐng gěi wǒ yì bēi chá. | Waiter, a cup of tea please.
+白 | 我想买白色的衣服。 | Wǒ xiǎng mǎi báisè de yīfu. | I want to buy white clothes.
+黑 | 外面已经黑了。 | Wàimiàn yǐjīng hēi le. | It's already dark outside.
+贵 | 这个太贵了！ | Zhège tài guì le! | This is too expensive!
+错 | 对不起，我写错了。 | Duìbuqǐ, wǒ xiě cuò le. | Sorry, I wrote it wrong.
+从 | 你从哪儿来？ | Nǐ cóng nǎr lái? | Where do you come from?
+跳舞 | 她很喜欢跳舞。 | Tā hěn xǐhuan tiào wǔ. | She loves dancing.
+第一 | 这是我第一次来中国。 | Zhè shì wǒ dì yī cì lái Zhōngguó. | This is my first time in China.
+希望 | 我希望明天不下雨。 | Wǒ xīwàng míngtiān bú xià yǔ. | I hope it won't rain tomorrow.
+问题 | 老师，我有一个问题。 | Lǎoshī, wǒ yǒu yí ge wèntí. | Teacher, I have a question.
+欢迎 | 欢迎你来我家！ | Huānyíng nǐ lái wǒ jiā! | Welcome to my home!
+上班 | 爸爸八点去上班。 | Bàba bā diǎn qù shàng bān. | Dad goes to work at eight.
+懂 | 你懂我的意思吗？ | Nǐ dǒng wǒ de yìsi ma? | Do you understand what I mean?
+完 | 我吃完了。 | Wǒ chī wán le. | I've finished eating.
+题 | 这个题我不会。 | Zhège tí wǒ bú huì. | I can't do this question.
+课 | 今天有汉语课。 | Jīntiān yǒu Hànyǔ kè. | There's Chinese class today.
+帮助 | 谢谢你的帮助！ | Xièxie nǐ de bāngzhù! | Thanks for your help!
+别 | 别说话！ | Bié shuō huà! | Don't talk!
+哥哥 | 我哥哥会开车。 | Wǒ gēge huì kāi chē. | My older brother can drive.
+鸡蛋 | 我早上吃了两个鸡蛋。 | Wǒ zǎoshang chī le liǎng ge jīdàn. | I ate two eggs this morning.
+西瓜 | 夏天我喜欢吃西瓜。 | Xiàtiān wǒ xǐhuan chī xīguā. | In summer I like eating watermelon.
+正在 | 我正在吃饭呢。 | Wǒ zhèngzài chī fàn ne. | I'm eating right now.
+手机 | 我的手机在哪儿？ | Wǒ de shǒujī zài nǎr? | Where's my phone?
+洗 | 我在洗衣服。 | Wǒ zài xǐ yīfu. | I'm washing clothes.
+唱歌 | 我们一起去唱歌吧。 | Wǒmen yìqǐ qù chàng gē ba. | Let's go sing together.
+男 | 那个男孩子是谁？ | Nàge nán háizi shì shéi? | Who is that boy?
+孩子 | 他们有两个孩子。 | Tāmen yǒu liǎng ge háizi. | They have two children.
+右边 | 商店在银行右边。 | Shāngdiàn zài yínháng yòubian. | The shop is to the right of the bank.
+比 | 我比我弟弟高。 | Wǒ bǐ wǒ dìdi gāo. | I'm taller than my younger brother.
+便宜 | 这个比那个便宜。 | Zhège bǐ nàge piányi. | This one is cheaper than that one.
+说话 | 上课的时候别说话。 | Shàng kè de shíhou bié shuō huà. | Don't talk during class.
+可能 | 明天可能会下雨。 | Míngtiān kěnéng huì xià yǔ. | It might rain tomorrow.
+姓 | 您贵姓？——我姓王。 | Nín guì xìng? —Wǒ xìng Wáng. | What's your surname? —My surname is Wang.
+得 | 你说得很好！ | Nǐ shuō de hěn hǎo! | You speak very well!
+妻子 | 他的妻子是中国人。 | Tā de qīzi shì Zhōngguórén. | His wife is Chinese.
+雪 | 外面下雪了。 | Wàimiàn xià xuě le. | It's snowing outside.
+零 | 今天零下五度。 | Jīntiān líng xià wǔ dù. | It's minus five degrees today.
+度 | 今天二十度。 | Jīntiān èrshí dù. | It's twenty degrees today.
+穿 | 今天很冷，多穿点儿衣服。 | Jīntiān hěn lěng, duō chuān diǎnr yīfu. | It's cold today, wear more clothes.
+进 | 请进！ | Qǐng jìn! | Please come in!
+弟弟 | 我弟弟八岁。 | Wǒ dìdi bā suì. | My younger brother is eight.
+近 | 商店很近。 | Shāngdiàn hěn jìn. | The shop is very close.
+着 | 门开着。 | Mén kāi zhe. | The door is open.
+手 | 吃饭以前要洗手。 | Chī fàn yǐqián yào xǐ shǒu. | Wash your hands before eating.
+拿 | 你手里拿着什么？ | Nǐ shǒu li ná zhe shénme? | What are you holding in your hand?
+铅笔 | 我可以用你的铅笔吗？ | Wǒ kěyǐ yòng nǐ de qiānbǐ ma? | Can I use your pencil?
+班 | 我们班有二十个学生。 | Wǒmen bān yǒu èrshí ge xuésheng. | Our class has twenty students.
+笑 | 她笑着说："你好！" | Tā xiào zhe shuō: "Nǐ hǎo!" | She said "Hello!" with a smile.
+宾馆 | 我住在那个宾馆。 | Wǒ zhù zài nàge bīnguǎn. | I'm staying at that hotel.
+一直 | 一直往前走。 | Yìzhí wǎng qián zǒu. | Go straight ahead.
+往 | 往右走就到了。 | Wǎng yòu zǒu jiù dào le. | Turn right and you're there.
+路口 | 在前面的路口往左走。 | Zài qiánmiàn de lùkǒu wǎng zuǒ zǒu. | Turn left at the next intersection.
+意思 | 这个字是什么意思？ | Zhège zì shì shénme yìsi? | What does this character mean?
+有意思 | 这本书很有意思。 | Zhè běn shū hěn yǒu yìsi. | This book is very interesting.
+但是 | 汉字很难，但是很有意思。 | Hànzì hěn nán, dànshì hěn yǒu yìsi. | Chinese characters are hard, but very interesting.
+虽然 | 虽然很累，但是我很高兴。 | Suīrán hěn lèi, dànshì wǒ hěn gāoxìng. | Although I'm tired, I'm very happy.
+次 | 我去过两次北京。 | Wǒ qù guo liǎng cì Běijīng. | I've been to Beijing twice.
+玩儿 | 周末我们去哪儿玩儿？ | Zhōumò wǒmen qù nǎr wánr? | Where shall we go to have fun this weekend?
+晴 | 明天是晴天。 | Míngtiān shì qíngtiān. | Tomorrow will be sunny.
+百 | 这本书一百块。 | Zhè běn shū yìbǎi kuài. | This book costs 100 yuan.
+日 | 今天是十月一日。 | Jīntiān shì shíyuè yī rì. | Today is October 1st.
+新年 | 新年快乐！ | Xīnnián kuàilè! | Happy New Year!
+票 | 我买了两张电影票。 | Wǒ mǎi le liǎng zhāng diànyǐng piào. | I bought two movie tickets.
+火车站 | 火车站在哪儿？ | Huǒchēzhàn zài nǎr? | Where is the train station?
+大家 | 大家好！ | Dàjiā hǎo! | Hello, everyone!
+更 | 今天比昨天更冷。 | Jīntiān bǐ zuótiān gèng lěng. | Today is even colder than yesterday.
+妹妹 | 我妹妹喜欢唱歌。 | Wǒ mèimei xǐhuan chàng gē. | My younger sister likes singing.
+阴 | 今天是阴天。 | Jīntiān shì yīntiān. | It's cloudy today.

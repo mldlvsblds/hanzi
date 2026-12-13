@@ -14,6 +14,7 @@ A small study app for HSK标准教程 1 and 2: all of HSK 1, plus HSK 2 (lessons
 - **For everyone:** edit `data/words.txt` on GitHub (open the file and click the ✏️ pencil). Each line is `hanzi | pinyin | meaning`, and a new lesson starts with `# 10 | lesson title`. You can type pinyin with numbers (`dian4 nao3`). Everyone gets the new words the next time they open the app online.
 - **Just for you:** go to Words → ＋ Add in the app. These words are saved on your device. You can send them to friends with **Share my words**.
 - To add exam-style practice sentences, edit `data/drills.js`. Grammar points live in `data/grammar.json` (format explained at the top of the file).
+- Flashcard backs show how each character is built (meaning + sound parts) and an example sentence. Example sentences live in `data/examples.txt`; after adding words or examples, run `python3 -I tools/make_cards.py <path to dictionary.txt>` (download `dictionary.txt` from [Make Me a Hanzi](https://github.com/skishore/makemeahanzi), LGPL-3.0) to rebuild `data/cards.json`, then `make_audio.py` to record the new sentences.
 
 ## Accounts & sync
 - Logging in is optional. Use Google or email + password, or tap "Continue without account".

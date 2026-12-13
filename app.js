@@ -41,6 +41,32 @@ const TONE_OF = {}; Object.entries(MARKS).forEach(([b, s]) => [...s].forEach((c,
 function stripTone(s) { return [...s].map(c => TONE_OF[c.toLowerCase()] ? TONE_OF[c.toLowerCase()][0] : c).join(''); }
 function withTone(syl, t) { return markSyl(stripTone(syl), t); }
 
+// Split pinyin into syllables → [[text, tone 1–5]] (non-letters come back with tone 0).
+const PY_FIN = 'iang iong uang ang eng ing ong uai uan üan ian iao ai ei ao ou an en in un ün ia ie iu ua uo ui üe ue er a o e i u ü'.split(' ');
+const PY_INI = /^(zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])/;
+function pySyllables(s) {
+  const base = [...s].map(c => { const lc = c.toLowerCase(); return TONE_OF[lc] ? TONE_OF[lc][0] : lc; }).join('');
+  const out = []; let i = 0;
+  while (i < s.length) {
+    const ini = (base.slice(i).match(PY_INI) || [''])[0];
+    let fin = PY_FIN.find(f => base.startsWith(f, i + ini.length)) || '';
+    // "Zhōngguó" ✓ but "fàn'guǎn"-style: give a trailing n/g/r back if a vowel follows
+    const after = base[i + ini.length + fin.length];
+    if (fin.length > 1 && /[ngr]$/.test(fin) && after && 'aeiouü'.includes(after) && PY_FIN.includes(fin.slice(0, -1))) fin = fin.slice(0, -1);
+    if (!fin) { // not a syllable start: erhua r / punctuation / spaces
+      const ch = s[i];
+      if (/[a-zA-Z]/.test(ch) && out.length && out[out.length - 1][1]) out[out.length - 1][0] += ch; else out.push([ch, 0]);
+      i++; continue;
+    }
+    const txt = s.slice(i, i + ini.length + fin.length);
+    const tv = [...txt].map(c => TONE_OF[c.toLowerCase()]).find(Boolean);
+    out.push([txt, tv ? tv[1] : 5]); i += txt.length;
+  }
+  return out;
+}
+const toneOn = () => store.get('toneColors', true);
+const toneHtml = s => toneOn() ? pySyllables(s).map(([t, n]) => n ? `<span class="t${n}">${esc(t)}</span>` : esc(t)).join('') : esc(s);
+
 // ---------- speech ----------
 let zhVoice = null;
 function loadVoices() { try { const vs = speechSynthesis.getVoices(); zhVoice = vs.find(v => /zh[-_]CN/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang)) || null; } catch (e) { } }
@@ -167,13 +193,19 @@ const shortLabel = k => /^\d+$/.test(k) ? 'L' + k : /^h2-(\d+)$/.test(k) ? 'L' +
 // ---------- SRS (flashcards) ----------
 const DAY = 864e5, INTERVALS = [0, 10 * 6e4, DAY, 3 * DAY, 7 * DAY, 21 * DAY, 60 * DAY];
 var srs = store.get('srs', {});
-function grade(id, g) {
-  const c = srs[id] || { b: 0 };
-  c.b = g === 0 ? 0 : Math.min(6, c.b + g);
-  c.t = Date.now();
-  c.due = Date.now() + (g === 0 ? 60e3 : INTERVALS[c.b]);
-  srs[id] = c; store.set('srs', srs);
+// g: 0 Again · 1 Hard · 2 Good · 3 Easy
+function gradePlan(id, g) {
+  const b0 = srs[id]?.b || 0;
+  const b = g === 0 ? 0 : g === 1 ? Math.max(1, b0) : Math.min(6, b0 + g - 1);
+  const wait = g === 0 ? 60e3 : g === 1 ? Math.max(5 * 6e4, INTERVALS[b] / 2) : INTERVALS[b];
+  return { b, wait };
 }
+function grade(id, g) {
+  const { b, wait } = gradePlan(id, g);
+  srs[id] = { ...(srs[id] || {}), b, t: Date.now(), due: Date.now() + wait };
+  store.set('srs', srs);
+}
+const fmtWait = ms => ms < 36e5 ? Math.max(1, Math.round(ms / 6e4)) + 'm' : ms < DAY ? Math.round(ms / 36e5) + 'h' : ms < 30 * DAY ? Math.round(ms / DAY) + 'd' : Math.round(ms / (30 * DAY)) + 'mo';
 const known = w => (srs[w.id]?.b || 0) >= 2;
 var charStats = store.get('charStats', {}); // char -> {n, miss}
 var gStars = store.get('gStars', {}); // grammar unit id -> best practice score (%)
@@ -259,51 +291,181 @@ routes.cards = () => {
     <button class="btn" id="startAll">Cram all ${act.length} words</button>
     <button class="btn" id="startWeak">Weakest words</button>
   </div>`;
+  cardKeys = null;
   $('#modes').onclick = e => { const b = e.target.closest('button'); if (b) { cardMode = b.dataset.m; store.set('cardMode', cardMode); routes.cards(); } };
   $('#startDue').onclick = () => cardSession([...due, ...fresh]);
   $('#startAll').onclick = () => cardSession(shuffle(act));
   $('#startWeak').onclick = () => cardSession(shuffle(act).sort((a, b) => (srs[a.id]?.b ?? -1) - (srs[b.id]?.b ?? -1)).slice(0, 20));
 };
+// Back-of-card extras: data/cards.json (built by tools/make_cards.py)
+let CARDS = null;
+const cardsReady = fetch('data/cards.json', { cache: 'no-cache' }).then(r => r.json()).then(j => (CARDS = j)).catch(() => null);
+const SPEAKER = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>';
+function charPinyins(w) { // one pinyin per character, if the syllables line up
+  const syl = pySyllables(w.p).filter(x => x[1]).map(x => x[0]);
+  const ch = hanChars(w.h);
+  return syl.length === ch.length ? Object.fromEntries(ch.map((c, i) => [c, syl[i]]).reverse()) : {}; // first occurrence wins (妈妈 → mā)
+}
+function breakdownHtml(w) {
+  if (!CARDS) return '';
+  const chars = uniq(hanChars(w.h)).filter(c => CARDS.chars[c]);
+  if (!chars.length) return '';
+  const comp = c => CARDS.comps[c] || {};
+  const pys = charPinyins(w);
+  const chip = (c, label, cls, text) => `<div class="bchip"><span class="bchip-h">${esc(c)}</span><span><b class="${cls}">${label}</b><span>${text}</span></span></div>`;
+  const rows = chars.map(c => {
+    const d = CARDS.chars[c], multi = chars.length > 1 ? `<span class="brow-c">${esc(c)}</span>` : '';
+    if (d.t === 'pictophonetic' && d.s && d.p) {
+      const sp = comp(d.p).py, mine = pys[c];
+      const sound = sp ? toneHtml(sp) + (mine && mine.toLowerCase() !== sp.toLowerCase() ? ` → ${toneHtml(mine.toLowerCase())}` : '') : 'sound clue';
+      // Many sound parts only matched in old Chinese (家 shǐ → jiā): say so instead of pretending.
+      const split = x => { const b = stripTone(x || '').toLowerCase(); const i = (b.match(PY_INI) || [''])[0]; return [i, b.slice(i.length)]; };
+      const [pi, pf] = split(sp), [mi, mf] = split(mine);
+      const alike = !mine || !sp || pf === mf || (pi && pi === mi);
+      return `<div class="brow">${multi}${chip(d.s, 'Meaning', 'lab-m', esc(comp(d.s).d || d.h || ''))}<span class="bplus">+</span>${chip(d.p, alike ? 'Sound' : 'Old sound clue', alike ? 'lab-s' : 'lab-s old', sound)}</div>`;
+    }
+    const lab = d.t === 'pictographic' ? 'Picture' : d.t === 'ideographic' ? 'Idea' : 'Radical';
+    const text = d.h ? esc(d.h) : esc(comp(d.r).d || '');
+    return `<div class="brow">${multi}${d.h ? `<div class="bhint"><b class="lab-i">${lab}</b><span>${text}</span></div>` : chip(d.r, 'Radical', 'lab-m', text)}</div>`;
+  }).join('');
+  return chars.length > 2
+    ? `<details class="cb-box cb-fold"><summary><h4>How it's built · ${chars.length} characters</h4></summary>${rows}</details>`
+    : `<section class="cb-box"><h4>How it's built</h4>${rows}</section>`;
+}
+function exampleHtml(w) {
+  const e = CARDS && CARDS.ex[w.h];
+  if (!e) return '';
+  const zh = esc(e[0]).split(esc(w.h)).join(`<mark>${esc(w.h)}</mark>`);
+  return `<section class="cb-box cb-ex" data-say="${esc(e[0])}" tabindex="0" role="button" aria-label="Play example sentence">
+    <h4>Example <span class="cb-play">${SPEAKER}</span></h4><p class="cb-zh">${zh}</p><p class="cb-py">${toneHtml(e[1])}</p><p class="cb-en">${esc(e[2])}</p></section>`;
+}
+const cardDetail = () => store.get('cardDetail', 'detailed'); // 'detailed' | 'simple'
+function cardBackHtml(w) {
+  const simple = cardDetail() === 'simple';
+  return `<div class="cb${simple ? ' simple' : ''}">
+    <div class="cb-head">
+      <div class="cb-h${hanChars(w.h).length > 2 ? ' long' : ''}">${esc(w.h)}</div>
+      <div class="cb-pm"><div class="cb-pinyin">${toneHtml(w.p)}</div><div class="cb-mean">${esc(w.m)}</div></div>
+      <button class="say-btn" data-say="${esc(w.h)}" aria-label="Play pronunciation">${SPEAKER}</button>
+    </div>
+    ${simple ? '' : breakdownHtml(w) + exampleHtml(w)}
+    <div class="cb-foot"><span class="muted small" id="cbStrokes"></span><button class="linkbtn" id="cardDetail">Stroke order ›</button></div>
+  </div>`;
+}
+let cardKeys = null; // keyboard handler for the open card, if any
+document.addEventListener('keydown', e => {
+  if (!cardKeys || e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || $('.sheet-wrap')) return;
+  if (!location.hash.startsWith('#/cards')) { cardKeys = null; return; }
+  if (cardKeys(e.key)) e.preventDefault();
+});
 function cardSession(queue) {
   queue = [...queue]; let done = 0;
   const show = () => {
     if (!queue.length) {
+      cardKeys = null;
       view().innerHTML = `<div class="done"><h1>🎉 Done!</h1><p>${done} cards reviewed.</p><a class="btn primary" href="#/cards">Back</a> <a class="btn" href="#/write">Practice writing</a></div>`; return;
     }
     const w = queue[0];
     const front = cardMode === 'h2m' ? `<div class="big-h">${esc(w.h)}</div>`
       : cardMode === 'm2h' ? `<div class="big-m">${esc(w.m)}</div>`
         : `<div class="big-m">🔊</div><p class="muted">Tap to listen again</p>`;
+    const labels = ['Again', 'Hard', 'Good', 'Easy'];
     view().innerHTML = `
-    <div class="topline"><a href="#/cards" class="back">✕</a><span class="muted">${queue.length} left</span></div>
+    <div class="topline"><a href="#/cards" class="back">✕</a>
+      <div class="mini-seg" id="detailSw" role="group" aria-label="Card explanation">${[['simple', 'Simple'], ['detailed', 'Detailed']].map(([k, t]) => `<button data-d="${k}" class="${cardDetail() === k ? 'on' : ''}" aria-pressed="${cardDetail() === k}">${t}</button>`).join('')}</div>
+      <span class="muted">${queue.length} left</span></div>
+    <div class="pbar"><span style="width:${done / (done + queue.length) * 100}%"></span></div>
     <div class="card" id="card" tabindex="0">
-      <div class="front">${front}<p class="muted small">Tap to reveal</p></div>
+      <div class="front">${front}<p class="muted small">Tap to reveal <span class="kbd">· Space</span></p></div>
     </div>
-    <div class="grades hidden" id="grades">
-      <button class="btn bad" data-g="0">Again</button><button class="btn" data-g="1">Good</button><button class="btn good" data-g="2">Easy</button>
+    <div class="grades4 hidden" id="grades">
+      ${labels.map((l, g) => `<button class="gbtn g${g}" data-g="${g}"><b>${l}</b><span>${fmtWait(gradePlan(w.id, g).wait)}<span class="kbd"> [${g + 1}]</span></span></button>`).join('')}
     </div>`;
     if (cardMode === 'a2h') speak(w.h);
     const card = $('#card');
     let flipped = false;
-    card.onclick = () => {
-      if (flipped) { if (cardMode === 'a2h') speak(w.h); return; }
-      flipped = true;
-      card.innerHTML = `<div class="back"><div class="big-h">${esc(w.h)}</div><div class="py">${esc(w.p)} ${audioBtn(w.h)}</div><div class="mean">${esc(w.m)}</div>
-        <div class="row center"><button class="btn small" id="cardDetail">Stroke order</button></div></div>`;
+    let strokeText = '';
+    const drawBack = () => {
+      card.innerHTML = cardBackHtml(w);
       $('#cardDetail').onclick = e => { e.stopPropagation(); openDetail(w); };
+      if (strokeText) $('#cbStrokes').textContent = strokeText;
+    };
+    $('#detailSw').onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      store.set('cardDetail', b.dataset.d);
+      $$('#detailSw button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+      if (flipped) drawBack();
+    };
+    const flip = () => {
+      if (flipped) { speak(w.h); return; }
+      flipped = true;
+      card.classList.add('flipped');
+      drawBack();
+      Promise.all(uniq(hanChars(w.h)).map(c => loadChar(c).then(d => [c, d.strokes.length]).catch(() => null))).then(list => {
+        const el = $('#cbStrokes'); if (!el || list.some(x => !x)) return;
+        el.textContent = strokeText = list.length === 1 ? `${list[0][1]} strokes` : list.map(([c, n]) => `${c} ${n}`).join(' · ') + ' strokes';
+      });
+      if (!CARDS) cardsReady.then(() => { if (flipped && queue[0] === w && $('#card')) drawBack(); });
       speak(w.h);
       $('#grades').classList.remove('hidden');
     };
-    $('#grades').onclick = e => {
-      const b = e.target.closest('button'); if (!b) return;
-      const g = +b.dataset.g; grade(w.id, g); done++;
+    const rate = g => {
+      grade(w.id, g); done++;
       queue.shift();
       if (g === 0) queue.splice(Math.min(3, queue.length), 0, w);
       show();
     };
+    card.onclick = e => { if (!e.target.closest('[data-say], summary')) flip(); };
+    $('#grades').onclick = e => { const b = e.target.closest('button'); if (b) rate(+b.dataset.g); };
+    cardKeys = k => {
+      if (k === ' ' || k === 'Enter') { flip(); return true; }
+      if (/^[1-4]$/.test(k) && flipped) { rate(+k - 1); return true; }
+      if (k === 'r' || k === 'R') { speak(w.h); return true; }
+      if (k === 'd' || k === 'D') { $('#detailSw button:not(.on)').click(); return true; }
+      return false;
+    };
   };
   show();
 }
+
+// ---------- SETTINGS ----------
+function applyTheme() {
+  const t = store.get('theme', 'system');
+  if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+}
+routes.settings = () => {
+  const seg = (id, val, opts) => `<div class="seg" id="${id}">${opts.map(([k, t]) => `<button data-v="${k}" class="${val === k ? 'on' : ''}" aria-pressed="${val === k}">${t}</button>`).join('')}</div>`;
+  view().innerHTML = `
+  <h1>Settings</h1>
+  <section class="set">
+    <h2>Appearance</h2>
+    ${seg('setTheme', store.get('theme', 'system'), [['system', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']])}
+    <p class="muted small">Automatic follows your device's dark mode.</p>
+  </section>
+  <section class="set">
+    <h2>Flashcard explanations</h2>
+    ${seg('setDetail', cardDetail(), [['simple', 'Simple'], ['detailed', 'Detailed']])}
+    <p class="muted small" id="detailNote"></p>
+    <p class="muted small">You can also switch while studying with the Simple / Detailed button above each card${matchMedia('(pointer: fine)').matches ? ' (or press D)' : ''}.</p>
+  </section>
+  <section class="set">
+    <h2>Pinyin</h2>
+    <label class="set-row"><input type="checkbox" id="setTone" ${toneOn() ? 'checked' : ''}><span>Color pinyin by tone</span></label>
+    <p class="set-demo" id="toneDemo"></p>
+  </section>
+  <section class="set">
+    <h2>Writing</h2>
+    <label class="set-row"><input type="checkbox" id="setStrict" ${strictWrite() ? 'checked' : ''}><span>Strict stroke checking<br><span class="muted small">Exact position and stroke direction, like an exam</span></span></label>
+  </section>`;
+  const note = () => { $('#detailNote').textContent = cardDetail() === 'simple' ? 'Card backs show the character, pinyin and meaning.' : 'Card backs also show how each character is built and an example sentence.'; };
+  const demo = () => { $('#toneDemo').innerHTML = `${toneHtml('Wǒ ài wǒ de māma.')} ${toneOn() ? `<span class="tone-legend"><span class="t1">1st</span> <span class="t2">2nd</span> <span class="t3">3rd</span> <span class="t4">4th</span> <span class="t5">neutral</span></span>` : ''}`; };
+  note(); demo();
+  const segClick = (id, fn) => { $('#' + id).onclick = e => { const b = e.target.closest('button'); if (!b) return; $$('#' + id + ' button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); fn(b.dataset.v); }; };
+  segClick('setTheme', v => { store.set('theme', v); applyTheme(); });
+  segClick('setDetail', v => { store.set('cardDetail', v); note(); });
+  $('#setTone').onchange = e => { store.set('toneColors', e.target.checked); demo(); };
+  $('#setStrict').onchange = e => store.set('strictWrite', e.target.checked);
+};
 
 // ---------- WORD DETAIL (stroke order) ----------
 function openDetail(w) {
@@ -313,7 +475,7 @@ function openDetail(w) {
   sheet.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">
     <button class="icon-btn close" aria-label="Close">✕</button>
     <div class="big-h">${esc(w.h)}</div>
-    <div class="py">${esc(w.p)} ${audioBtn(w.h)}</div>
+    <div class="py">${toneHtml(w.p)} ${audioBtn(w.h)}</div>
     <div class="mean">${esc(w.m)}</div>
     <p class="muted small">${esc(lessonLabel(w.lesson))}</p>
     <div class="anim-row">${chars.map((c, i) => `<div class="grid-box small-box"><div id="anim${i}"></div></div>`).join('')}</div>
@@ -364,7 +526,7 @@ routes.write = (id) => {
     </div>
     <div class="prompt">
       ${writeMode === 'trace' ? `<div class="target">${esc(w.h)}</div>` : ''}
-      <div class="py">${esc(w.p)} ${audioBtn(w.h)}</div>
+      <div class="py">${toneHtml(w.p)} ${audioBtn(w.h)}</div>
       <div class="mean">${esc(w.m)}</div>
     </div>
     <div class="progress-chars" id="pc">${chars.map((c, k) => `<span class="${k === 0 ? 'cur' : ''}">${writeMode === 'trace' ? esc(c) : '？'}</span>`).join('')}</div>

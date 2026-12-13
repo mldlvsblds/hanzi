@@ -74,6 +74,11 @@ def texts():
             out.extend(strip(e[0]) for e in u['ex'])
             out.extend(strip(w[1]) for w in u.get('wrong', []))
             out.extend(q[1] for q in u.get('q', []) if HAN.search(q[1]) and not re.search(r'[A-Za-z]', q[1]))
+    epath = os.path.join(ROOT, 'data', 'examples.txt')
+    if os.path.exists(epath):  # flashcard example sentences
+        for line in open(epath, encoding='utf-8'):
+            if '|' in line and not line.lstrip().startswith('//'):
+                out.append(line.split('|')[1].strip())
     seen, res = set(), []
     for t in out:
         t = t.strip()
