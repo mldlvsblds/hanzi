@@ -67,6 +67,13 @@ def texts():
             out.extend(i for i in items if HAN.search(i) and re.search(r'[。！？]$', i))
         elif HAN.search(first) and len(first) <= 4 and len(items) == 4:  # tone-change phrases
             out.append(first)
+    gpath = os.path.join(ROOT, 'data', 'grammar.json')
+    if os.path.exists(gpath):  # grammar examples, corrected sentences and Chinese quiz answers
+        strip = lambda s: ''.join(t.lstrip('*') for t in s.split('|')[0].split())
+        for u in json.load(open(gpath, encoding='utf-8'))['units']:
+            out.extend(strip(e[0]) for e in u['ex'])
+            out.extend(strip(w[1]) for w in u.get('wrong', []))
+            out.extend(q[1] for q in u.get('q', []) if HAN.search(q[1]) and not re.search(r'[A-Za-z]', q[1]))
     seen, res = set(), []
     for t in out:
         t = t.strip()

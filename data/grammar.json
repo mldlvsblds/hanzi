@@ -1,0 +1,473 @@
+{
+  "_help": "Grammar mini-lessons. ex: [tokens, pinyin, English, optional choices]. Tokens are separated by spaces; *marks the word that gets blanked in 'pick the word'; '|' separates other correct word orders. wrong: [wrong sentence, correct sentence]. q: [question, right answer, wrong answers...]. pattern colors: s=slot, k=key word, o=object/rest, x=extra.",
+  "units": [
+    {
+      "id": "shi", "lesson": "3", "key": "是",
+      "title": "A 是 B", "hook": "\"is / am / are\" between two nouns",
+      "pattern": [["Who / what", "s"], ["是", "k"], ["Noun", "o"]],
+      "idea": "是 links a person or thing to what it is. It's the \"=\" sign of Chinese, but only between nouns.",
+      "tip": "No 是 before adjectives! ❌ 我是很好 → ✅ 我很好. Negative: 不是 (bú shì).",
+      "ex": [
+        ["我 *是 学生 。", "Wǒ shì xuésheng.", "I'm a student."],
+        ["她 *是 我 的 汉语 老师 。", "Tā shì wǒ de Hànyǔ lǎoshī.", "She is my Chinese teacher."],
+        ["他 不 *是 医生 。", "Tā bú shì yīshēng.", "He isn't a doctor."],
+        ["这 *是 我 的 书 。", "Zhè shì wǒ de shū.", "This is my book."],
+        ["我 *是 美国 人 。", "Wǒ shì Měiguó rén.", "I'm American."]
+      ],
+      "choices": ["是", "有", "在", "很"],
+      "wrong": [["我 是 很 好 。", "我 很 好 。"], ["我 是 不 老师 。", "我 不 是 老师 。"]],
+      "q": [["How do you say \"He is not a teacher\"?", "他不是老师。", "他是不老师。", "他没是老师。"]]
+    },
+    {
+      "id": "ma", "lesson": "3", "key": "吗",
+      "title": "Questions with 吗", "hook": "add 吗 → yes/no question",
+      "pattern": [["Normal sentence", "s"], ["吗", "k"], ["？", "x"]],
+      "idea": "Take any statement, put 吗 at the very end, and it becomes a yes/no question. The word order stays exactly the same!",
+      "tip": "Never use 吗 together with a question word like 什么 / 谁 / 哪儿. ❌ 你叫什么名字吗？",
+      "ex": [
+        ["你 是 老师 *吗 ？", "Nǐ shì lǎoshī ma?", "Are you a teacher?"],
+        ["你 会 说 汉语 *吗 ？", "Nǐ huì shuō Hànyǔ ma?", "Can you speak Chinese?"],
+        ["你 想 喝 茶 *吗 ？", "Nǐ xiǎng hē chá ma?", "Would you like some tea?"],
+        ["她 是 中国 人 *吗 ？", "Tā shì Zhōngguó rén ma?", "Is she Chinese?"],
+        ["中国 菜 好吃 *吗 ？", "Zhōngguó cài hǎochī ma?", "Is Chinese food tasty?"]
+      ],
+      "choices": ["吗", "呢", "的", "和"],
+      "wrong": [["你 叫 什么 名字 吗 ？", "你 叫 什么 名字 ？"], ["吗 你 是 学生 ？", "你 是 学生 吗 ？"]],
+      "q": [["Which one is a correct question?", "你是学生吗？", "你是什么学生吗？", "吗你是学生？"]]
+    },
+    {
+      "id": "qwords", "lesson": "3", "key": "什么",
+      "title": "Question words stay put", "hook": "什么 · 谁 · 哪 · 哪儿",
+      "pattern": [["Sentence…", "s"], ["question word", "k"], ["…？", "o"]],
+      "idea": "Chinese doesn't move the question word to the front. Put it exactly where the answer will go: 你叫什么？→ 我叫李月。",
+      "tip": "什么 = what · 谁 = who · 哪 = which · 哪儿 = where · 几 = how many. No 吗 at the end!",
+      "ex": [
+        ["你 叫 *什么 名字 ？", "Nǐ jiào shénme míngzi?", "What's your name?"],
+        ["她 是 *谁 ？", "Tā shì shéi?", "Who is she?"],
+        ["你 是 *哪 国 人 ？", "Nǐ shì nǎ guó rén?", "Which country are you from?"],
+        ["你 儿子 在 *哪儿 工作 ？", "Nǐ érzi zài nǎr gōngzuò?", "Where does your son work?"],
+        ["你 想 喝 *什么 ？", "Nǐ xiǎng hē shénme?", "What would you like to drink?"],
+        ["*谁 是 你 的 汉语 老师 ？", "Shéi shì nǐ de Hànyǔ lǎoshī?", "Who is your Chinese teacher?"]
+      ],
+      "choices": ["什么", "谁", "哪", "哪儿"],
+      "wrong": [["什么 你 叫 名字 ？", "你 叫 什么 名字 ？"], ["哪儿 你 儿子 工作 ？", "你 儿子 在 哪儿 工作 ？"]],
+      "q": [["Answer to 你去哪儿？ — where does the answer go?", "Where 哪儿 was: 我去学校。", "At the front: 学校我去。", "At the end with 吗: 我去学校吗。"]]
+    },
+    {
+      "id": "de", "lesson": "4", "key": "的",
+      "title": "的 = 's", "hook": "my, your, the teacher's…",
+      "pattern": [["Owner", "s"], ["的", "k"], ["Thing", "o"]],
+      "idea": "的 works like English \"'s\": owner + 的 + thing. 我的书 = my book, 老师的杯子 = the teacher's cup.",
+      "tip": "With family and close people you can drop 的: 我妈妈, 我朋友.",
+      "ex": [
+        ["这 是 我 *的 书 。", "Zhè shì wǒ de shū.", "This is my book."],
+        ["她 是 我 *的 朋友 。", "Tā shì wǒ de péngyou.", "She is my friend."],
+        ["那 是 老师 *的 杯子 。", "Nà shì lǎoshī de bēizi.", "That is the teacher's cup."],
+        ["他 是 我 *的 汉语 老师 。", "Tā shì wǒ de Hànyǔ lǎoshī.", "He's my Chinese teacher."],
+        ["这 是 谁 *的 猫 ？", "Zhè shì shéi de māo?", "Whose cat is this?"]
+      ],
+      "choices": ["的", "吗", "呢", "了"],
+      "wrong": [["这 是 书 我 的 。", "这 是 我 的 书 。"], ["那 是 杯子 的 老师 。", "那 是 老师 的 杯子 。"]],
+      "q": [["\"Whose cat is this?\"", "这是谁的猫？", "这是猫的谁？", "这是谁猫的？"]]
+    },
+    {
+      "id": "ne", "lesson": "4", "key": "呢",
+      "title": "呢: and you? / where is…?", "hook": "the bounce-back particle",
+      "pattern": [["Person / thing", "s"], ["呢", "k"], ["？", "x"]],
+      "idea": "呢 has two jobs: after a person it means \"and what about…?\" (我很好，你呢？). After a thing it asks \"where is…?\" (我的杯子呢？).",
+      "tip": "呢 never makes a yes/no question. That's 吗's job.",
+      "ex": [
+        ["我 是 学生 ， 你 *呢 ？", "Wǒ shì xuésheng, nǐ ne?", "I'm a student, and you?"],
+        ["我 很 好 ， 你 *呢 ？", "Wǒ hěn hǎo, nǐ ne?", "I'm fine, and you?"],
+        ["我 的 杯子 *呢 ？", "Wǒ de bēizi ne?", "Where's my cup?"],
+        ["我 的 小 猫 *呢 ？", "Wǒ de xiǎo māo ne?", "Where's my kitten?"],
+        ["我 是 美国 人 ， 你 *呢 ？", "Wǒ shì Měiguó rén, nǐ ne?", "I'm American, what about you?"]
+      ],
+      "choices": ["呢", "吗", "的", "了"],
+      "wrong": [["我 是 学生 ， 你 吗 ？", "我 是 学生 ， 你 呢 ？"]],
+      "q": [["我的手机呢？ means…", "Where's my phone?", "Is this my phone?", "My phone is here."]]
+    },
+    {
+      "id": "count", "lesson": "5", "key": "个",
+      "title": "Counting: number + measure word", "hook": "三口人 · 一个杯子 · 几 / 多少",
+      "pattern": [["Number / 几", "s"], ["Measure word", "k"], ["Noun", "o"]],
+      "idea": "Between a number and a noun you always need a measure word: 一个人, 三口人 (family), 三本书, 十块钱. To ask \"how many\": 几 for small numbers, 多少 for any number and prices.",
+      "tip": "Never number + noun directly. ❌ 三书 → ✅ 三本书. 个 is the all-rounder when you're unsure.",
+      "ex": [
+        ["你 家 有 几 *口 人 ？", "Nǐ jiā yǒu jǐ kǒu rén?", "How many people are in your family?", ["口", "本", "块", "岁"]],
+        ["我 想 买 一 *个 杯子 。", "Wǒ xiǎng mǎi yí gè bēizi.", "I want to buy a cup.", ["个", "口", "块", "岁"]],
+        ["桌子 上 有 三 *本 书 。", "Zhuōzi shang yǒu sān běn shū.", "There are three books on the table.", ["本", "口", "块", "岁"]],
+        ["这 个 杯子 二十八 *块 钱 。", "Zhège bēizi èrshíbā kuài qián.", "This cup costs 28 kuai.", ["块", "个", "口", "本"]],
+        ["你 女儿 几 *岁 了 ？", "Nǐ nǚ'ér jǐ suì le?", "How old is your daughter?", ["岁", "本", "块", "口"]],
+        ["这 个 杯子 *多少 钱 ？", "Zhège bēizi duōshao qián?", "How much is this cup?", ["多少", "几", "什么"]]
+      ],
+      "wrong": [["我 有 三 书 。", "我 有 三 本 书 。"], ["我 家 有 三 人 口 。", "我 家 有 三 口 人 。"]],
+      "q": [["Which measure word is for family members?", "口 kǒu", "本 běn", "块 kuài"], ["\"How much is it?\" (price)", "多少钱？", "几钱？", "什么钱？"]]
+    },
+    {
+      "id": "le1", "lesson": "5", "key": "了",
+      "title": "了: something changed", "hook": "a new situation",
+      "pattern": [["Situation", "s"], ["了", "k"]],
+      "idea": "了 at the end of a sentence shows a new situation or a change: someone is now 20, it has started raining, he can speak Chinese now.",
+      "tip": "Ask someone's age with 多大了? (adults) or 几岁了? (kids).",
+      "ex": [
+        ["她 女儿 今年 二十 岁 *了 。", "Tā nǚ'ér jīnnián èrshí suì le.", "Her daughter is 20 this year."],
+        ["你 今年 多 大 *了 ？", "Nǐ jīnnián duō dà le?", "How old are you this year?"],
+        ["下雨 *了 ！", "Xià yǔ le!", "It's raining (now)!"],
+        ["我 儿子 会 说 汉语 *了 。", "Wǒ érzi huì shuō Hànyǔ le.", "My son can speak Chinese now."]
+      ],
+      "choices": ["了", "吗", "的", "呢"],
+      "wrong": [["她 了 二十 岁 。", "她 二十 岁 了 。"]],
+      "q": [["下雨了！ means…", "It's started raining!", "It rained yesterday.", "Will it rain?"]]
+    },
+    {
+      "id": "hen", "lesson": "6", "key": "很",
+      "title": "Adjectives: 很, no 是", "hook": "中国菜很好吃",
+      "pattern": [["Subject", "s"], ["很", "k"], ["Adjective", "o"]],
+      "idea": "Adjectives act like verbs in Chinese, so no 是! Put 很 in front instead. Often 很 is just glue and doesn't really mean \"very\".",
+      "tip": "❌ 中国菜是好吃 → ✅ 中国菜很好吃.",
+      "ex": [
+        ["中国 菜 *很 好吃 。", "Zhōngguó cài hěn hǎochī.", "Chinese food is tasty."],
+        ["我 *很 好 。", "Wǒ hěn hǎo.", "I'm fine."],
+        ["这 个 杯子 *很 小 。", "Zhège bēizi hěn xiǎo.", "This cup is small."],
+        ["今天 *很 冷 。", "Jīntiān hěn lěng.", "It's cold today."],
+        ["她 的 狗 *很 大 。", "Tā de gǒu hěn dà.", "Her dog is big."],
+        ["她 *很 漂亮 。", "Tā hěn piàoliang.", "She's very pretty."]
+      ],
+      "choices": ["很", "是", "有", "的"],
+      "wrong": [["中国 菜 是 好吃 。", "中国 菜 很 好吃 。"], ["今天 是 冷 。", "今天 很 冷 。"]],
+      "q": [["\"The weather is hot today.\"", "今天很热。", "今天是热。", "今天热是。"]]
+    },
+    {
+      "id": "modal", "lesson": "6", "key": "会",
+      "title": "会 · 能 · 想", "hook": "can (skill) · may · want to",
+      "pattern": [["Subject", "s"], ["会 / 能 / 想", "k"], ["Verb…", "o"]],
+      "idea": "会 = can, as a learned skill (I can speak Chinese), or will, as a guess about the future (明天会下雨). 能 = can / may: able or allowed. 想 = would like to. All go right before the verb.",
+      "tip": "Skill → 会. Permission → 能. Wish → 想. Negative: 不会 / 不能 / 不想.",
+      "ex": [
+        ["我 *会 说 汉语 。", "Wǒ huì shuō Hànyǔ.", "I can speak Chinese. (a skill I learned)"],
+        ["我 *能 坐 这儿 吗 ？", "Wǒ néng zuò zhèr ma?", "May I sit here? (permission)"],
+        ["我 *想 喝 茶 。", "Wǒ xiǎng hē chá.", "I'd like to drink tea. (a wish)"],
+        ["明天 *会 下雨 吗 ？", "Míngtiān huì xià yǔ ma?", "Will it rain tomorrow? (a guess)"],
+        ["我 妈妈 *会 做 中国 菜 。", "Wǒ māma huì zuò Zhōngguó cài.", "My mom can cook Chinese food. (skill)"],
+        ["你 *想 去 哪儿 ？", "Nǐ xiǎng qù nǎr?", "Where do you want to go? (a wish)"]
+      ],
+      "choices": ["会", "能", "想"],
+      "wrong": [["我 说 会 汉语 。", "我 会 说 汉语 。"], ["我 想 茶 喝 。", "我 想 喝 茶 。"]],
+      "q": [["Asking for permission: \"May I sit here?\"", "我能坐这儿吗？", "我会坐这儿吗？", "我坐能这儿吗？"], ["明天会下雨 — what does 会 mean here?", "will (a guess)", "can (a skill)", "want to"]]
+    },
+    {
+      "id": "zenme", "lesson": "6", "key": "怎么",
+      "title": "怎么 & 怎么样", "hook": "how to do it? · how is it?",
+      "pattern": [["Topic", "s"], ["怎么 + verb", "k"], ["？", "x"]],
+      "idea": "怎么 + verb asks how to do something: 这个字怎么读？ 怎么样 asks how something is, or \"how about…?\", and sits at the end: 明天天气怎么样？",
+      "tip": "怎么 needs a verb after it. 怎么样 stands alone at the end.",
+      "ex": [
+        ["这 个 字 *怎么 读 ？", "Zhège zì zěnme dú?", "How do you read this character?"],
+        ["这 个 汉字 *怎么 写 ？", "Zhège Hànzì zěnme xiě?", "How do you write this character?"],
+        ["你 *怎么 去 学校 ？", "Nǐ zěnme qù xuéxiào?", "How do you get to school?"],
+        ["明天 天气 *怎么样 ？", "Míngtiān tiānqì zěnmeyàng?", "What's the weather like tomorrow?"],
+        ["你 身体 *怎么样 ？", "Nǐ shēntǐ zěnmeyàng?", "How's your health?"],
+        ["我们 去 看 电影 ， *怎么样 ？", "Wǒmen qù kàn diànyǐng, zěnmeyàng?", "Let's go see a movie, how about it?"]
+      ],
+      "choices": ["怎么", "怎么样", "什么"],
+      "wrong": [["这 个 字 读 怎么 ？", "这 个 字 怎么 读 ？"], ["明天 怎么样 天气 ？", "明天 天气 怎么样 ？"]],
+      "q": [["\"How do you write this?\"", "这个字怎么写？", "这个字怎么样写？", "这个字写怎么？"]]
+    },
+    {
+      "id": "dates", "lesson": "7", "key": "号",
+      "title": "Dates & time: big → small", "hook": "年 · 月 · 号 · 星期 · 点 · 分",
+      "pattern": [["年", "s"], ["月", "k"], ["号", "o"], ["星期…", "x"]],
+      "idea": "Chinese goes from big to small: year → month → day → weekday → time. 2026年12月13号 星期日 上午十点.",
+      "tip": "Dates, time, age and prices don't need 是: 今天九月一号。 现在十点。",
+      "ex": [
+        ["今天 几 *号 ？", "Jīntiān jǐ hào?", "What's the date today?", ["号", "点", "岁"]],
+        ["昨天 是 八 *月 三十一 号 。", "Zuótiān shì bā yuè sānshíyī hào.", "Yesterday was August 31st.", ["月", "年", "点"]],
+        ["现在 几 *点 ？", "Xiànzài jǐ diǎn?", "What time is it now?", ["点", "号", "岁"]],
+        ["现在 十 点 十 *分 。", "Xiànzài shí diǎn shí fēn.", "It's 10:10 now.", ["分", "点", "号"]],
+        ["明天 是 *星期 几 ？", "Míngtiān shì xīngqī jǐ?", "What day of the week is tomorrow?", ["星期", "月", "点"]]
+      ],
+      "wrong": [["今天 一 号 九 月 。", "今天 九 月 一 号 。"], ["十 分 十 点 。", "十 点 十 分 。"]],
+      "q": [["Which date is written correctly?", "2026年12月13号", "13号12月2026年", "12月13号2026年"], ["\"Today is Monday.\"", "今天星期一。", "今天一星期。", "星期一今天是。"]]
+    },
+    {
+      "id": "go_do", "lesson": "7", "key": "去",
+      "title": "去 + place + do", "hook": "go somewhere to do something",
+      "pattern": [["去", "k"], ["Place", "s"], ["Action", "o"]],
+      "idea": "To say why you go somewhere: 去 + place + action. The order follows real life: first you go, then you do the thing.",
+      "tip": "❌ 我去看书学校 → ✅ 我去学校看书.",
+      "ex": [
+        ["我 去 学校 看 书 。", "Wǒ qù xuéxiào kàn shū.", "I go to school to read."],
+        ["我 去 商店 买 杯子 。", "Wǒ qù shāngdiàn mǎi bēizi.", "I'm going to the shop to buy cups."],
+        ["他 去 医院 看 医生 。", "Tā qù yīyuàn kàn yīshēng.", "He goes to the hospital to see a doctor."],
+        ["我们 去 饭店 吃 饭 。", "Wǒmen qù fàndiàn chī fàn.", "We're going to a restaurant to eat."],
+        ["你 去 北京 做 什么 ？", "Nǐ qù Běijīng zuò shénme?", "What are you going to Beijing for?"]
+      ],
+      "wrong": [["我 去 看 书 学校 。", "我 去 学校 看 书 。"], ["我 买 杯子 去 商店 。", "我 去 商店 买 杯子 。"]],
+      "q": [["\"I'm going to the hospital to see a doctor.\"", "我去医院看医生。", "我去看医生医院。", "我看医生去医院。"]]
+    },
+    {
+      "id": "zai", "lesson": "9", "key": "在",
+      "title": "在: be at · at · -ing", "hook": "他在医院工作 · 他在睡觉呢",
+      "pattern": [["Subject", "s"], ["在 + place", "k"], ["Action", "o"]],
+      "idea": "在 + place means \"is at\" (他在家) or \"at\" before an action (他在医院工作). 在 + verb (+ 呢) means doing it right now (他在睡觉呢).",
+      "tip": "The place comes BEFORE the verb. ❌ 他工作在医院 → ✅ 他在医院工作. Not there: 不在.",
+      "ex": [
+        ["我 的 猫 *在 椅子 下面 。", "Wǒ de māo zài yǐzi xiàmiàn.", "My cat is under the chair."],
+        ["他 *在 医院 工作 。", "Tā zài yīyuàn gōngzuò.", "He works at a hospital."],
+        ["你 爸爸 *在 家 吗 ？", "Nǐ bàba zài jiā ma?", "Is your dad at home?"],
+        ["他 *在 睡觉 呢 。", "Tā zài shuì jiào ne.", "He's sleeping right now."],
+        ["我 *在 看 电视 呢 。", "Wǒ zài kàn diànshì ne.", "I'm watching TV."],
+        ["她 *在 学校 学习 汉语 。", "Tā zài xuéxiào xuéxí Hànyǔ.", "She studies Chinese at school."]
+      ],
+      "choices": ["在", "是", "有"],
+      "wrong": [["他 工作 在 医院 。", "他 在 医院 工作 。"], ["我 学习 汉语 在 学校 。", "我 在 学校 学习 汉语 。"]],
+      "q": [["他在睡觉呢 means…", "He's sleeping right now.", "He sleeps at home.", "He wants to sleep."]]
+    },
+    {
+      "id": "position", "lesson": "10", "key": "上",
+      "title": "Where is it? 上 · 里 · 前面 · 后面", "hook": "书在桌子上",
+      "pattern": [["Thing", "s"], ["在", "k"], ["Place", "o"], ["上 / 里 / 前面…", "x"]],
+      "idea": "Thing + 在 + reference + position word. The reference comes first: 桌子上 = on the table (literally \"table-top\"), 杯子里 = in the cup, 我后面 = behind me.",
+      "tip": "Or turn it around with 有: 桌子上有一本书 = there's a book on the table.",
+      "ex": [
+        ["书 在 桌子 *上 。", "Shū zài zhuōzi shang.", "The book is on the table.", ["上", "里", "后面"]],
+        ["猫 在 椅子 *下面 。", "Māo zài yǐzi xiàmiàn.", "The cat is under the chair.", ["下面", "上", "里"]],
+        ["茶 在 杯子 *里 。", "Chá zài bēizi li.", "The tea is in the cup.", ["里", "上", "前面"]],
+        ["小 狗 在 我 *后面 。", "Xiǎo gǒu zài wǒ hòumiàn.", "The puppy is behind me.", ["后面", "前面", "里"]],
+        ["学校 在 医院 *前面 。", "Xuéxiào zài yīyuàn qiánmiàn.", "The school is in front of the hospital.", ["前面", "后面", "下面"]]
+      ],
+      "wrong": [["书 在 上 桌子 。", "书 在 桌子 上 。"], ["猫 在 下面 椅子 。", "猫 在 椅子 下面 。"]],
+      "q": [["\"The computer is on the table.\"", "电脑在桌子上。", "电脑在上桌子。", "桌子在电脑上。"]]
+    },
+    {
+      "id": "you", "lesson": "10", "key": "有",
+      "title": "有 / 没有", "hook": "have · there is",
+      "pattern": [["Person / place", "s"], ["有", "k"], ["Thing", "o"]],
+      "idea": "有 = to have (我有一个朋友), or \"there is\" when a place comes first (桌子上有一本书). The negative is always 没有, never 不有!",
+      "tip": "❌ 我不有猫 → ✅ 我没有猫. Question: 你有…吗？ Answer: 有 / 没有.",
+      "ex": [
+        ["我 *有 一 个 中国 朋友 。", "Wǒ yǒu yí gè Zhōngguó péngyou.", "I have a Chinese friend."],
+        ["桌子 上 *有 一 本 书 。", "Zhuōzi shang yǒu yì běn shū.", "There's a book on the table."],
+        ["我 *没有 猫 。", "Wǒ méiyǒu māo.", "I don't have a cat.", ["没有", "不有", "没是"]],
+        ["这儿 *有 人 吗 ？", "Zhèr yǒu rén ma?", "Is anyone sitting here?"],
+        ["你 家 *有 几 口 人 ？", "Nǐ jiā yǒu jǐ kǒu rén?", "How many people are in your family?"]
+      ],
+      "choices": ["有", "在", "会"],
+      "wrong": [["我 不 有 猫 。", "我 没有 猫 。"], ["有 一 本 书 桌子 上 。", "桌子 上 有 一 本 书 。"]],
+      "q": [["\"I don't have a computer.\"", "我没有电脑。", "我不有电脑。", "我没是电脑。"]]
+    },
+    {
+      "id": "bumei", "lesson": "10", "key": "不",
+      "title": "不 or 没?", "hook": "not · didn't",
+      "pattern": [["不 = now / habit / future", "k"], ["没 = past / 有", "s"]],
+      "idea": "不 = not, for now, habits, the future, and always with 是 / 会 / 想 / 喜欢. 没 = didn't / haven't (the past), and the only negative of 有 (没有).",
+      "tip": "Think: 不 = won't / don't, 没 = didn't. And never 不有.",
+      "ex": [
+        ["我 明天 *不 去 。", "Wǒ míngtiān bú qù.", "I won't go tomorrow.", ["不", "没"]],
+        ["我 昨天 *没 去 。", "Wǒ zuótiān méi qù.", "I didn't go yesterday.", ["没", "不"]],
+        ["我 *没 有 电脑 。", "Wǒ méi yǒu diànnǎo.", "I don't have a computer.", ["没", "不"]],
+        ["他 *不 是 老师 。", "Tā bú shì lǎoshī.", "He isn't a teacher.", ["不", "没"]],
+        ["我 *不 喜欢 喝 茶 。", "Wǒ bù xǐhuan hē chá.", "I don't like drinking tea.", ["不", "没"]],
+        ["她 今天 *没 来 学校 。", "Tā jīntiān méi lái xuéxiào.", "She didn't come to school today.", ["没", "不"]]
+      ],
+      "wrong": [["我 不 有 猫 。", "我 没 有 猫 。"], ["他 没 是 学生 。", "他 不 是 学生 。"]],
+      "q": [["\"I didn't buy it.\"", "我没买。", "我不买了。", "我没有买了。"]]
+    },
+    {
+      "id": "he", "lesson": "10", "key": "和",
+      "title": "和 = and (for nouns)", "hook": "我和你",
+      "pattern": [["Noun", "s"], ["和", "k"], ["Noun", "o"]],
+      "idea": "和 joins nouns and people: 我和你, 电脑和书. It never joins two sentences or two actions.",
+      "tip": "❌ 我喝茶和吃米饭 → ✅ 我喝茶，吃米饭.",
+      "ex": [
+        ["我 *和 妈妈 去 商店 。", "Wǒ hé māma qù shāngdiàn.", "Mom and I are going to the shop."],
+        ["桌子 上 有 电脑 *和 书 。", "Zhuōzi shang yǒu diànnǎo hé shū.", "There's a computer and books on the table."],
+        ["我 有 一 个 儿子 *和 一 个 女儿 。", "Wǒ yǒu yí gè érzi hé yí gè nǚ'ér.", "I have a son and a daughter."],
+        ["王方 *和 谢朋 是 同学 。", "Wáng Fāng hé Xiè Péng shì tóngxué.", "Wang Fang and Xie Peng are classmates."]
+      ],
+      "choices": ["和", "在", "是"],
+      "wrong": [["我 喝 茶 和 吃 米饭 。", "我 喝 茶 ， 吃 米饭 。"]],
+      "q": [["\"Dad and mom are both doctors.\"", "爸爸和妈妈都是医生。", "爸爸都妈妈和是医生。", "爸爸是医生和妈妈是医生和。"]]
+    },
+    {
+      "id": "qing", "lesson": "10", "key": "请",
+      "title": "请: please (do)", "hook": "请坐！",
+      "pattern": [["请", "k"], ["Verb", "s"], ["…", "o"]],
+      "idea": "请 + verb at the start is a polite \"please do…\": 请坐！请喝茶！ 请问 = excuse me, may I ask…",
+      "tip": "请 always comes first, before the verb.",
+      "ex": [
+        ["*请 坐 ！", "Qǐng zuò!", "Please sit down!"],
+        ["*请 喝 茶 。", "Qǐng hē chá.", "Please have some tea."],
+        ["*请 问 ， 你 叫 什么 名字 ？", "Qǐngwèn, nǐ jiào shénme míngzi?", "Excuse me, what's your name?"],
+        ["*请 你 读 这 个 字 。", "Qǐng nǐ dú zhège zì.", "Please read this character."]
+      ],
+      "choices": ["请", "吗", "和"],
+      "wrong": [["坐 请 ！", "请 坐 ！"], ["喝 茶 请 。", "请 喝 茶 。"]],
+      "q": [["请问 means…", "excuse me, may I ask…", "please ask me", "a question word"]]
+    },
+    {
+      "id": "timepos", "lesson": "11", "key": "明天",
+      "title": "Time comes before the verb", "hook": "我明天去北京",
+      "pattern": [["Subject", "s"], ["Time", "k"], ["Verb…", "o"]],
+      "idea": "Time words go BEFORE the verb: either at the very start (明天我去) or right after the subject (我明天去). Never at the end like in English.",
+      "tip": "❌ 我去北京明天 → ✅ 我明天去北京. Same with 点: 我三点去.",
+      "ex": [
+        ["我 明天 去 北京 。|明天 我 去 北京 。", "Wǒ míngtiān qù Běijīng.", "I'm going to Beijing tomorrow."],
+        ["他 中午 回 家 。|中午 他 回 家 。", "Tā zhōngwǔ huí jiā.", "He goes home at noon."],
+        ["我 下午 三 点 去 商店 。|下午 三 点 我 去 商店 。", "Wǒ xiàwǔ sān diǎn qù shāngdiàn.", "I'm going to the shop at 3 pm."],
+        ["我 上午 学习 汉语 。|上午 我 学习 汉语 。", "Wǒ shàngwǔ xuéxí Hànyǔ.", "I study Chinese in the morning."],
+        ["我们 八 点 吃 饭 。|八 点 我们 吃 饭 。", "Wǒmen bā diǎn chī fàn.", "We eat at eight."]
+      ],
+      "wrong": [["我 去 北京 明天 。", "我 明天 去 北京 。"], ["他 回 家 中午 。", "他 中午 回 家 。"]],
+      "q": [["\"I'm going to school tomorrow.\"", "我明天去学校。", "我去学校明天。", "我去明天学校。"]]
+    },
+    {
+      "id": "tai", "lesson": "12", "key": "太",
+      "title": "太…了: too / so…!", "hook": "太好了！",
+      "pattern": [["太", "k"], ["Adjective", "s"], ["了", "x"]],
+      "idea": "太 + adjective + 了 = \"too…\" or an excited \"so…!\": 太热了！太好了！ Don't forget the 了 at the end.",
+      "tip": "太 and 了 are a pair, like a sandwich around the adjective.",
+      "ex": [
+        ["今天 *太 热 了 ！", "Jīntiān tài rè le!", "It's so hot today!"],
+        ["*太 好 了 ！", "Tài hǎo le!", "Great!"],
+        ["这 个 杯子 *太 小 了 。", "Zhège bēizi tài xiǎo le.", "This cup is too small."],
+        ["这 个 苹果 *太 好吃 了 ！", "Zhège píngguǒ tài hǎochī le!", "This apple is so tasty!"],
+        ["她 的 衣服 *太 漂亮 了 ！", "Tā de yīfu tài piàoliang le!", "Her clothes are so pretty!"]
+      ],
+      "choices": ["太", "是", "有"],
+      "wrong": [["太 了 好 ！", "太 好 了 ！"], ["今天 热 太 了 。", "今天 太 热 了 。"]],
+      "q": [["\"It's too cold!\"", "太冷了！", "太冷！了", "冷太了！"]]
+    },
+    {
+      "id": "ba", "lesson": "13", "key": "吧",
+      "title": "吧: let's… / …right?", "hook": "the soft suggestion",
+      "pattern": [["Sentence", "s"], ["吧", "k"]],
+      "idea": "吧 at the end softens things: a suggestion (我们去吧！ = let's go!) or a guess you want confirmed (你是学生吧？ = you're a student, right?).",
+      "tip": "吗 = I have no idea. 吧 = I'm pretty sure, right?",
+      "ex": [
+        ["我们 去 吃 饭 *吧 ！", "Wǒmen qù chī fàn ba!", "Let's go eat!"],
+        ["你 是 中国 人 *吧 ？", "Nǐ shì Zhōngguó rén ba?", "You're Chinese, right?"],
+        ["我们 一起 去 *吧 。", "Wǒmen yìqǐ qù ba.", "Let's go together."],
+        ["明天 会 下雨 *吧 ？", "Míngtiān huì xià yǔ ba?", "It'll rain tomorrow, won't it?"]
+      ],
+      "choices": ["吧", "呢", "的"],
+      "wrong": [["吧 我们 去 ！", "我们 去 吧 ！"]],
+      "q": [["\"Let's watch TV!\"", "我们看电视吧！", "我们看电视吗！", "吧我们看电视！"]]
+    },
+    {
+      "id": "zaine", "lesson": "13", "key": "在",
+      "title": "在…呢: doing it right now", "hook": "他在学做中国菜呢",
+      "pattern": [["Subject", "s"], ["在", "k"], ["Verb…", "o"], ["呢", "x"]],
+      "idea": "在 + verb + 呢 = happening right now, like English \"-ing\". You can also use only 在, or only 呢.",
+      "tip": "Not doing it: 没在 + verb. 他没在睡觉。",
+      "ex": [
+        ["他 *在 学 做 中国 菜 呢 。", "Tā zài xué zuò Zhōngguó cài ne.", "He's learning to cook Chinese food."],
+        ["我 *在 看 书 呢 。", "Wǒ zài kàn shū ne.", "I'm reading."],
+        ["妈妈 *在 打 电话 呢 。", "Māma zài dǎ diànhuà ne.", "Mom is on the phone."],
+        ["你 *在 做 什么 呢 ？", "Nǐ zài zuò shénme ne?", "What are you doing?"]
+      ],
+      "choices": ["在", "是", "有"],
+      "wrong": [["他 呢 在 睡觉 。", "他 在 睡觉 呢 。"]],
+      "q": [["你在做什么呢？ means…", "What are you doing right now?", "Where are you?", "What did you do?"]]
+    },
+    {
+      "id": "le2", "lesson": "14", "key": "了",
+      "title": "了: it happened", "hook": "我买了三个苹果",
+      "pattern": [["Verb", "s"], ["了", "k"], ["Amount + thing", "o"]],
+      "idea": "Verb + 了 = the action is done: 我买了三个苹果. To say it did NOT happen, use 没 + verb, and the 了 disappears: 我没买.",
+      "tip": "❌ 我没买了 → ✅ 我没买.",
+      "ex": [
+        ["我 买 *了 三 个 苹果 。", "Wǒ mǎi le sān gè píngguǒ.", "I bought three apples."],
+        ["她 买 *了 不少 衣服 。", "Tā mǎi le bù shǎo yīfu.", "She bought quite a few clothes."],
+        ["我 喝 *了 一 杯 茶 。", "Wǒ hē le yì bēi chá.", "I drank a cup of tea."],
+        ["你 买 什么 *了 ？", "Nǐ mǎi shénme le?", "What did you buy?"]
+      ],
+      "choices": ["了", "的", "吗"],
+      "wrong": [["我 没 买 了 苹果 。", "我 没 买 苹果 。"], ["我 了 买 三 个 苹果 。", "我 买 了 三 个 苹果 。"]],
+      "q": [["\"I didn't see him.\"", "我没看见他。", "我没看见了他。", "我不看见了他。"]]
+    },
+    {
+      "id": "dou", "lesson": "14", "key": "都",
+      "title": "都: all / both", "hook": "我们都是学生",
+      "pattern": [["Group", "s"], ["都", "k"], ["Verb…", "o"]],
+      "idea": "都 comes AFTER the group and BEFORE the verb: 我们都是学生 = we are all students.",
+      "tip": "❌ 都我们是学生 · ❌ 我们是都学生.",
+      "ex": [
+        ["我们 *都 是 学生 。", "Wǒmen dōu shì xuésheng.", "We're all students."],
+        ["你们 *都 会 说 汉语 吗 ？", "Nǐmen dōu huì shuō Hànyǔ ma?", "Can you all speak Chinese?"],
+        ["这些 苹果 *都 很 好吃 。", "Zhèxiē píngguǒ dōu hěn hǎochī.", "These apples are all tasty."],
+        ["我 爸爸 和 妈妈 *都 是 医生 。", "Wǒ bàba hé māma dōu shì yīshēng.", "My dad and mom are both doctors."],
+        ["我们 *都 喜欢 中国 菜 。", "Wǒmen dōu xǐhuan Zhōngguó cài.", "We all like Chinese food."]
+      ],
+      "choices": ["都", "和", "很"],
+      "wrong": [["都 我们 是 学生 。", "我们 都 是 学生 。"], ["我们 是 都 学生 。", "我们 都 是 学生 。"]],
+      "q": [["Where does 都 go?", "after the group, before the verb", "at the very start", "at the very end"]]
+    },
+    {
+      "id": "shide", "lesson": "15", "key": "是",
+      "title": "是…的: when / where / how it happened", "hook": "我是坐飞机来的",
+      "pattern": [["是", "k"], ["when / where / how", "s"], ["Verb", "o"], ["的", "x"]],
+      "idea": "For something that already happened, 是…的 puts the spotlight on WHEN, WHERE or HOW: 我是坐飞机来的 = I came BY PLANE.",
+      "tip": "是 goes right before the detail, 的 at the end. You can drop 是, but never 的.",
+      "ex": [
+        ["我 *是 坐 飞机 来 的 。", "Wǒ shì zuò fēijī lái de.", "I came by plane."],
+        ["你 *是 什么 时候 来 中国 的 ？", "Nǐ shì shénme shíhou lái Zhōngguó de?", "When did you come to China?"],
+        ["我们 *是 在 学校 认识 的 。", "Wǒmen shì zài xuéxiào rènshi de.", "We met at school."],
+        ["他 *是 坐 出租车 去 饭店 的 。", "Tā shì zuò chūzūchē qù fàndiàn de.", "He went to the restaurant by taxi."],
+        ["她 *是 去年 来 北京 的 。", "Tā shì qùnián lái Běijīng de.", "She came to Beijing last year."]
+      ],
+      "choices": ["是", "在", "有"],
+      "wrong": [["我 是 坐 飞机 来 。", "我 是 坐 飞机 来 的 。"], ["我 坐 飞机 是 来 的 。", "我 是 坐 飞机 来 的 。"]],
+      "q": [["\"We met in Beijing.\"", "我们是在北京认识的。", "我们在北京是认识。", "我们是认识在北京的。"]]
+    },
+    {
+      "id": "yao", "lesson": "h2-1", "key": "要",
+      "title": "要: want to / going to", "hook": "我要去北京旅游",
+      "pattern": [["Subject", "s"], ["要", "k"], ["Verb…", "o"]],
+      "idea": "要 + verb = want to (stronger and more decided than 想), or \"going to\" for plans: 明天我要去踢足球.",
+      "tip": "Don't want to → 不想. Careful: 不要 + verb = \"don't!\" (不要说！ Don't talk!).",
+      "ex": [
+        ["我 *要 去 北京 旅游 。", "Wǒ yào qù Běijīng lǚyóu.", "I want to travel to Beijing."],
+        ["明天 我 *要 去 踢 足球 。", "Míngtiān wǒ yào qù tī zúqiú.", "Tomorrow I'm going to play football."],
+        ["你 *要 喝 什么 ？", "Nǐ yào hē shénme?", "What would you like to drink?"],
+        ["我 *要 买 新 衣服 。", "Wǒ yào mǎi xīn yīfu.", "I want to buy new clothes."]
+      ],
+      "choices": ["要", "是", "和"],
+      "wrong": [["我 去 要 北京 。", "我 要 去 北京 。"]],
+      "q": [["\"I don't want to go.\" (most natural)", "我不想去。", "我没要去。", "我要不去。"]]
+    },
+    {
+      "id": "zui", "lesson": "h2-1", "key": "最",
+      "title": "最: the most", "hook": "九月去北京旅游最好",
+      "pattern": [["Subject", "s"], ["最", "k"], ["Adjective / 喜欢…", "o"]],
+      "idea": "最 + adjective = the most…, the …-est: 最好 = best, 最大 = biggest. It also works with liking: 我最喜欢… = I like … the most.",
+      "tip": "最 sits right before the adjective or 喜欢. ❌ 我喜欢最… → ✅ 我最喜欢…",
+      "ex": [
+        ["九月 去 北京 旅游 *最 好 。", "Jiǔ yuè qù Běijīng lǚyóu zuì hǎo.", "September is the best time to visit Beijing."],
+        ["我 *最 喜欢 踢 足球 。", "Wǒ zuì xǐhuan tī zúqiú.", "I like playing football the most."],
+        ["你 *最 喜欢 什么 运动 ？", "Nǐ zuì xǐhuan shénme yùndòng?", "Which sport do you like the most?"],
+        ["这 个 苹果 *最 大 。", "Zhège píngguǒ zuì dà.", "This apple is the biggest."],
+        ["花花 的 眼睛 *最 漂亮 。", "Huāhua de yǎnjing zuì piàoliang.", "Huahua's eyes are the prettiest."]
+      ],
+      "choices": ["最", "的", "吗"],
+      "wrong": [["我 喜欢 最 踢 足球 。", "我 最 喜欢 踢 足球 。"], ["这 个 苹果 大 最 。", "这 个 苹果 最 大 。"]],
+      "q": [["\"Which one is the best?\"", "哪个最好？", "哪个好最？", "最哪个好？"]]
+    },
+    {
+      "id": "approx", "lesson": "h2-1", "key": "多",
+      "title": "About…: 十几 · 二十多", "hook": "rough numbers",
+      "pattern": [["Number", "s"], ["几 / 多", "k"], ["Measure word", "o"], ["Noun", "x"]],
+      "idea": "十几 = ten-something (11–19). 几十 = a few dozen. Number + 多 = a bit more than: 二十多岁 = twenty-something. The measure word comes after: 十几个人, 三十多块.",
+      "tip": "Order: number → 几/多 → measure word → noun. ❌ 二十岁多 → ✅ 二十多岁.",
+      "ex": [
+        ["我 家 有 十 几 个 杯子 。", "Wǒ jiā yǒu shí jǐ gè bēizi.", "There are ten-something cups at my home."],
+        ["他 二十 多 岁 。", "Tā èrshí duō suì.", "He's twenty-something."],
+        ["我们 学校 有 几十 个 老师 。", "Wǒmen xuéxiào yǒu jǐshí gè lǎoshī.", "Our school has dozens of teachers."],
+        ["这 本 书 三十 多 块 钱 。", "Zhè běn shū sānshí duō kuài qián.", "This book costs thirty-something kuai."]
+      ],
+      "wrong": [["他 二十 岁 多 。", "他 二十 多 岁 。"], ["我 家 有 十 个 几 杯子 。", "我 家 有 十 几 个 杯子 。"]],
+      "q": [["二十多岁 means…", "twenty-something years old", "exactly twenty", "more than 200"], ["十几个人 means…", "11–19 people", "10 people", "several hundred people"]]
+    }
+  ]
+}

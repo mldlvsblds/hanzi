@@ -121,8 +121,8 @@ function parseWords(txt) {
     const line = raw.trim();
     if (!line || line.startsWith('//')) continue;
     if (line.startsWith('#')) {
-      const [key, title = ''] = line.slice(1).split('|').map(s => s.trim());
-      cur = { key, title, words: [] }; lessons.push(cur); continue;
+      const [key, title = '', flag = ''] = line.slice(1).split('|').map(s => s.trim());
+      cur = { key, title, words: [], upcoming: /upcoming/i.test(flag) }; lessons.push(cur); continue;
     }
     if (!cur) continue;
     const [h, p = '', m = ''] = line.split('|').map(s => s.trim());
@@ -144,19 +144,25 @@ function buildWords(base) {
     if (!l.words.some(x => x.h === w.h && x.p === w.p)) l.words.push(mkWord(w.h, w.p, w.m, key, true, i));
   });
   state.lessons = lessons;
-  state.words = lessons.flatMap(l => l.words);
+  // a word that appears in two lessons (e.g. 也 in HSK 1 and 2) is one card
+  const seenIds = new Set();
+  state.words = lessons.flatMap(l => l.words).filter(w => !seenIds.has(w.id) && seenIds.add(w.id));
+  const offered = lessons.filter(l => !l.upcoming);
   const saved = store.get('sel', null);
-  state.sel = new Set(saved ? saved.filter(k => lessons.some(l => l.key === k)) : lessons.map(l => l.key));
-  // lessons that appear for the first time (new class lesson, synced words) start selected
+  state.sel = new Set(saved ? saved.filter(k => lessons.some(l => l.key === k)) : offered.map(l => l.key));
+  // lessons reached for the first time (a new class lesson, synced words) start selected;
+  // "upcoming" lessons stay off until the flag is removed in words.txt
   const seen = new Set(store.get('seenLessons', []));
-  lessons.forEach(l => { if (!seen.has(l.key)) { if (saved) state.sel.add(l.key); seen.add(l.key); } });
+  offered.forEach(l => { if (!seen.has(l.key)) { if (saved) state.sel.add(l.key); seen.add(l.key); } });
   store.silent = true; store.set('seenLessons', [...seen]); if (saved) store.set('sel', [...state.sel]); store.silent = false;
-  if (!state.sel.size) state.sel = new Set(lessons.map(l => l.key));
+  if (!state.sel.size) state.sel = new Set(offered.map(l => l.key));
 }
 let baseLessons = [];
 const active = () => { const w = state.words.filter(w => state.sel.has(w.lesson)); return w.length ? w : state.words; };
 const activeChars = () => uniq(active().flatMap(w => hanChars(w.h)));
-const lessonLabel = k => /^\d+$/.test(k) ? 'L' + k : k;
+const bookOf = k => /^h2-/.test(k) ? 2 : /^\d+$/.test(k) ? 1 : 0;
+const lessonLabel = k => /^\d+$/.test(k) ? 'HSK1 · L' + k : /^h2-(\d+)$/.test(k) ? 'HSK2 · L' + k.slice(3) : k;
+const shortLabel = k => /^\d+$/.test(k) ? 'L' + k : /^h2-(\d+)$/.test(k) ? 'L' + k.slice(3) : k;
 
 // ---------- SRS (flashcards) ----------
 const DAY = 864e5, INTERVALS = [0, 10 * 6e4, DAY, 3 * DAY, 7 * DAY, 21 * DAY, 60 * DAY];
@@ -170,6 +176,7 @@ function grade(id, g) {
 }
 const known = w => (srs[w.id]?.b || 0) >= 2;
 var charStats = store.get('charStats', {}); // char -> {n, miss}
+var gStars = store.get('gStars', {}); // grammar unit id -> best practice score (%)
 function noteChar(c, mistakes) { const s = charStats[c] || { n: 0, miss: 0 }; s.n++; s.miss += mistakes; charStats[c] = s; store.set('charStats', charStats); }
 
 // ---------- routing ----------
@@ -180,7 +187,7 @@ window.addEventListener('hashchange', render);
 function render() {
   cleanupWriters();
   const [, name = 'home', ...rest] = (location.hash || '#/home').split('/');
-  $$('.nav a').forEach(a => a.classList.toggle('on', a.dataset.r === name || (name === 'notes' && a.dataset.r === 'words')));
+  $$('.nav a').forEach(a => a.classList.toggle('on', a.dataset.r === name || (name === 'notes' && a.dataset.r === 'grammar')));
   (routes[name] || routes.home)(...rest.map(decodeURIComponent));
   window.scrollTo(0, 0);
 }
@@ -189,14 +196,14 @@ function cleanupWriters() { writers.forEach(w => { try { w.cancelQuiz(); } catch
 
 // ---------- HOME ----------
 routes.home = () => {
-  const days = Math.ceil((new Date(D.exam.date + 'T08:00:00') - Date.now()) / DAY);
+  const days = D.exam.date ? Math.ceil((new Date(D.exam.date + 'T08:00:00') - Date.now()) / DAY) : -1;
   const act = active(); const k = act.filter(known).length;
   const due = act.filter(w => srs[w.id] && srs[w.id].due <= Date.now()).length;
   view().innerHTML = `
   <section class="hero">
     <div>
       <p class="eyebrow">${esc(D.exam.name)}</p>
-      <h1>${days > 1 ? `${days} days to go` : days === 1 ? 'Exam tomorrow — 加油!' : days === 0 ? 'Exam day — 加油!' : 'Keep practicing'}</h1>
+      <h1>${days > 1 ? `${days} days to go` : days === 1 ? 'Exam tomorrow — 加油!' : days === 0 ? 'Exam day — 加油!' : 'Keep going — 加油!'}</h1>
       <p class="muted">${k} of ${act.length} words learned · ${due} cards due</p>
       <div class="bar"><span style="width:${act.length ? k / act.length * 100 : 0}%"></span></div>
     </div>
@@ -204,14 +211,17 @@ routes.home = () => {
   <div class="tiles">
     <a class="tile" href="#/cards"><b>🃏 Flashcards</b><span>Learn words with spaced repetition</span></a>
     <a class="tile" href="#/write"><b>✍️ Write hanzi</b><span>Stroke-by-stroke with your finger or Pencil</span></a>
-    <a class="tile accent" href="#/quiz/mock"><b>📝 Mock exam</b><span>All 7 exam parts, scored</span></a>
-    <a class="tile" href="#/quiz"><b>🎯 Drills</b><span>Radicals, tones, strokes, sentences…</span></a>
+    <a class="tile accent" href="#/grammar"><b>🧱 Grammar</b><span>Build sentences, earn stars</span></a>
+    <a class="tile" href="#/quiz"><b>🎯 Drills & mock exam</b><span>Radicals, tones, strokes, sentences…</span></a>
   </div>
   <h2>Lessons to practice</h2>
   <p class="muted small">Everything in the app uses the lessons you select here.</p>
-  <div class="chips" id="lessonChips">
-    ${state.lessons.map(l => `<button class="chip ${state.sel.has(l.key) ? 'on' : ''}" data-k="${esc(l.key)}" title="${esc(l.title)}">${esc(lessonLabel(l.key))}</button>`).join('')}
-    <button class="chip ghost" data-all="1">All</button>
+  <div id="lessonChips">
+    ${[[1, 'HSK 1'], [2, 'HSK 2'], [0, 'Your own words']].map(([b, name]) => {
+      const ls = state.lessons.filter(l => bookOf(l.key) === b); if (!ls.length) return '';
+      return `<div class="chip-group"><div class="chip-head"><b>${name}</b><button class="link" data-book="${b}">${ls.every(l => state.sel.has(l.key)) ? 'none' : 'all'}</button></div><div class="chips">${ls.map(l =>
+        `<button class="chip ${state.sel.has(l.key) ? 'on' : ''} ${l.upcoming && !state.sel.has(l.key) ? 'later' : ''}" data-k="${esc(l.key)}" title="${esc(l.title)}">${esc(shortLabel(l.key))}</button>`).join('')}</div></div>`;
+    }).join('')}
   </div>
   <details class="install">
     <summary>📲 Put this app on your home screen</summary>
@@ -221,7 +231,12 @@ routes.home = () => {
   </details>`;
   $('#lessonChips').onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.all) state.sel = new Set(state.lessons.map(l => l.key));
+    if (b.dataset.book != null) {
+      const ls = state.lessons.filter(l => bookOf(l.key) === +b.dataset.book).map(l => l.key);
+      const allOn = ls.every(k => state.sel.has(k));
+      ls.forEach(k => allOn ? state.sel.delete(k) : state.sel.add(k));
+      if (!state.sel.size) state.sel.add(ls[0]);
+    }
     else { state.sel.has(b.dataset.k) ? state.sel.delete(b.dataset.k) : state.sel.add(b.dataset.k); if (!state.sel.size) state.sel.add(b.dataset.k); }
     store.set('sel', [...state.sel]); routes.home();
   };
@@ -571,6 +586,7 @@ function strokeSvgSteps(d, hi) {
 }
 
 const DRILL_LIST = [
+  ['grammarmix', '🧱 Grammar mix', 'Build sentences and spot mistakes from your lessons'],
   ['mock', '📝 Mock exam', 'All 7 parts like the real midterm, scored'],
   ['pictureTF', '🖼️ Picture & word (I)', 'True or false: does the word match the picture?'],
   ['write', '✍️ Write from pinyin (II)', 'See pinyin + meaning, write the hanzi'],
@@ -603,6 +619,7 @@ routes.quiz = (id) => {
   if (id) {
     const meta = DRILL_LIST.find(d => d[0] === id);
     if (id === 'mock') return runQuiz('Mock exam', mockSequence(), true);
+    if (id === 'grammarmix') return go('#/grammar/mix');
     const gens = DRILL_GENS[id] || [G[id]];
     if (!meta || !gens[0]) return go('#/quiz');
     const n = id === 'dialogue' ? 4 : id === 'write' ? 6 : 10;
@@ -712,7 +729,6 @@ async function runQuiz(title, seq, isMock) {
 let wordFilter = '';
 routes.words = () => {
   view().innerHTML = `
-  <div class="seg"><button class="on">Words</button><button onclick="location.hash='#/notes'">Grammar notes</button></div>
   <div class="row"><input type="search" id="q" placeholder="Search hanzi, pinyin or meaning" value="${esc(wordFilter)}" autocomplete="off"><a class="btn primary" href="#/add">＋ Add</a></div>
   <div id="wl"></div>
   <div class="share-box">
@@ -743,8 +759,7 @@ routes.words = () => {
   $('#importFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { importWords(JSON.parse(await f.text())); } catch (err) { toast('That file could not be read.'); } };
 };
 routes.notes = () => {
-  view().innerHTML = `<div class="seg"><button onclick="location.hash='#/words'">Words</button><button class="on">Grammar notes</button></div>
-  ${window.NOTES.map((n, i) => `<details class="note" ${i === 0 ? 'open' : ''}><summary>${esc(n.title)}</summary><div>${n.html}</div></details>`).join('')}`;
+  go('#/grammar');
 };
 routes.add = (idx) => {
   const list = customWords(); const editing = idx != null && list[+idx];
@@ -802,7 +817,7 @@ function toast(msg) {
 // Progress is always saved on the device first. When signed in, it is also mirrored to
 // Firestore at users/{uid} and merged with what other devices uploaded.
 const FB_VERSION = '10.12.2';
-const SYNC_KEYS = new Set(['srs', 'charStats', 'custom', 'history']);
+const SYNC_KEYS = new Set(['srs', 'charStats', 'custom', 'history', 'gStars']);
 const cloud = { ready: false, user: undefined, auth: null, db: null, unsub: null, timer: null, lastSync: 0, first: true };
 function onLocalChange(k) {
   if (k === 'custom') { store.silent = true; store.set('customT', Date.now()); store.silent = false; }
@@ -835,7 +850,7 @@ async function initCloud() {
 }
 const stableStr = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, key) => (o[key] = x[key], o), {}) : x);
 function localData() {
-  return { srs, charStats, custom: customWords(), customT: store.get('customT', 0), history: store.get('history', []) };
+  return { srs, charStats, gStars, custom: customWords(), customT: store.get('customT', 0), history: store.get('history', []) };
 }
 function mergeCloud(c) {
   const s = { ...srs };
@@ -845,6 +860,8 @@ function mergeCloud(c) {
   }
   const cs = { ...charStats };
   for (const [ch, v] of Object.entries(c.charStats || {})) if (!cs[ch] || v.n > cs[ch].n) cs[ch] = v;
+  const gs = { ...gStars };
+  for (const [id, v] of Object.entries(c.gStars || {})) if (gs[id] == null || v > gs[id]) gs[id] = v;
   let custom = customWords(), customT = store.get('customT', 0);
   const cc = c.custom || [];
   if (cloud.first) { // first sync on this device: keep words from both sides
@@ -854,9 +871,9 @@ function mergeCloud(c) {
   } else if ((c.customT || 0) > customT) { custom = cc; customT = c.customT; }
   const hist = [...store.get('history', []), ...(c.history || [])].filter((h, i, a) => a.findIndex(x => x.t === h.t) === i).sort((a, b) => a.t - b.t).slice(-50);
   const before = stableStr(localData());
-  srs = s; charStats = cs;
+  srs = s; charStats = cs; gStars = gs;
   store.silent = true;
-  store.set('srs', srs); store.set('charStats', charStats); store.set('custom', custom); store.set('customT', customT); store.set('history', hist);
+  store.set('srs', srs); store.set('charStats', charStats); store.set('gStars', gStars); store.set('custom', custom); store.set('customT', customT); store.set('history', hist);
   store.silent = false;
   return before !== stableStr(localData());
 }
@@ -866,7 +883,7 @@ function startSync(u) {
   cloud.unsub = ref.onSnapshot(snap => {
     const c = snap.exists ? snap.data() : {};
     const changed = mergeCloud(c);
-    const cloudStr = stableStr({ srs: c.srs || {}, charStats: c.charStats || {}, custom: c.custom || [], customT: c.customT || 0, history: c.history || [] });
+    const cloudStr = stableStr({ srs: c.srs || {}, charStats: c.charStats || {}, gStars: c.gStars || {}, custom: c.custom || [], customT: c.customT || 0, history: c.history || [] });
     if (cloudStr !== stableStr(localData())) schedulePush(cloud.first ? 0 : 1500);
     cloud.first = false;
     if (!snap.metadata.hasPendingWrites) cloud.lastSync = Date.now();

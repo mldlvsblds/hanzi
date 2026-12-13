@@ -1,7 +1,8 @@
 // Exam-style practice content for HSK 1, lessons 1–9.
 // Each list is plain data; add more items in the same format.
 window.DRILLS = {
-  exam: { name: 'Midterm · HSK 1 L1–L9', date: '2026-11-10' },
+  // set date to 'YYYY-MM-DD' once the final exam date is known, to show a countdown
+  exam: { name: 'Final exam · HSK 1 + HSK 2', date: null },
 
   // Section I / VI — pictures (emoji) for words and sentences
   emoji: {
@@ -142,29 +143,6 @@ window.DRILLS = {
 
 // Cheat sheets shown under Words → Notes
 window.NOTES = [
-  { title: 'Questions: 吗 · 呢 · 什么 · 谁 · 哪 · 几 · 多少 · 怎么 · 哪儿', html: `
-<p><b>吗</b> turns a statement into a yes/no question: 你是老师<b>吗</b>？</p>
-<p><b>呢</b> (1) "and you?": 我是学生，你<b>呢</b>？ (2) "where is…?": 我的杯子<b>呢</b>？</p>
-<p>Question words stay where the answer goes — no word-order change: 你叫<b>什么</b>名字？→ 我叫李月。</p>
-<p><b>几</b> = how many (usually under 10, needs a measure word): 你家有<b>几</b>口人？ · <b>多少</b> = how many/much (any number): 多少钱？</p>
-<p><b>怎么</b> + verb = how to do: 这个字<b>怎么</b>读？ · <b>哪儿</b> = where: 你在<b>哪儿</b>工作？ · <b>谁</b> = who · <b>哪</b> = which: 你是<b>哪</b>国人？</p>` },
-  { title: 'Sentence types (exam part V)', html: `
-<p><b>是-sentence</b>: A 是 B — 我<b>是</b>学生。 Negative: 不是.</p>
-<p><b>Adjective predicate (形容词谓语句)</b>: subject + 很 + adjective, <i>no 是</i>: 中国菜<b>很好吃</b>。</p>
-<p><b>Nominal predicate (名词谓语句)</b>: the predicate is a noun/number for <b>dates, age, price</b>, <i>no 是</i>: 今天<b>九月一号</b>。她<b>二十岁</b>。这个杯子<b>二十八块</b>。</p>
-<p><b>Serial verbs</b>: 去 + place + do something: 我<b>去学校看书</b>。</p>` },
-  { title: 'Verbs & particles: 会 · 想 · 在 · 有 · 的 · 了', html: `
-<p><b>会</b> + verb = can (learned skill): 我<b>会</b>说汉语。 Negative: 不会.</p>
-<p><b>想</b> + verb = would like to: 我<b>想</b>喝茶。</p>
-<p><b>在</b> as verb = to be at: 小猫<b>在</b>椅子下面。 As preposition = at/in: 他<b>在</b>医院工作。</p>
-<p><b>有</b> = to have: 我家<b>有</b>三口人。 Negative is <b>没有</b> (never 不有).</p>
-<p><b>的</b> shows possession: 我<b>的</b>书. Often dropped with family/close relations: 我妈妈.</p>
-<p><b>了</b> at the end shows a change/new situation: 她女儿二十岁<b>了</b>。 <b>多大</b> asks age: 你今年多大了？</p>` },
-  { title: 'Dates, numbers, money, measure words', html: `
-<p>Big → small: 2026年11月10号 星期二. Days: 星期一 … 星期六, 星期天/星期日.</p>
-<p>Numbers: 十一 (11), 二十 (20), 二十八 (28), 九十九 (99).</p>
-<p>Money: 十<b>块</b> = 10 kuai. 多少钱？ = how much?</p>
-<p>Number + <b>measure word</b> + noun: 一<b>个</b>人, 三<b>口</b>人 (family members), 一<b>个</b>杯子.</p>` },
   { title: 'Tone changes: 不 · 一 · 3rd + 3rd', html: `
 <p><b>不</b>: normally bù. Before a 4th tone → <b>bú</b>: 不是 bú shì, 不客气 bú kèqi.</p>
 <p><b>一</b>: alone, at the end, in numbers/dates/ordinals → <b>yī</b> (一月, 十一, 第一). Before a 4th tone → <b>yí</b> (一个 yí gè). Before 1st/2nd/3rd → <b>yì</b> (一天 yì tiān, 一年 yì nián).</p>

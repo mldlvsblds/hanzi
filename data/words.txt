@@ -134,3 +134,297 @@
 医院 | yīyuàn | hospital
 医生 | yīshēng | doctor
 爸爸 | bàba | father
+
+# 10 | 我能坐这儿吗 Can I sit here
+桌子 | zhuōzi | desk, table
+上 | shàng | on, above
+电脑 | diànnǎo | computer
+和 | hé | and
+本 | běn | measure word for books
+里 | lǐ | inside
+前面 | qiánmiàn | front, in front
+后面 | hòumiàn | back, behind
+这儿 | zhèr | here
+没有 | méiyǒu | not have; there is not
+没 | méi | not (past / with 有)
+能 | néng | can, may
+坐 | zuò | to sit
+
+# 11 | 现在几点 What's the time now
+现在 | xiànzài | now
+点 | diǎn | o'clock
+分 | fēn | minute
+中午 | zhōngwǔ | noon
+吃饭 | chī fàn | to eat a meal
+时候 | shíhou | time, moment
+回 | huí | to go back, to return
+我们 | wǒmen | we, us
+电影 | diànyǐng | film, movie
+住 | zhù | to live (somewhere)
+前 | qián | before, ago
+北京 | Běijīng | Beijing
+
+# 12 | 明天天气怎么样 What will the weather be like tomorrow
+天气 | tiānqì | weather
+怎么样 | zěnmeyàng | how (is it)? how about…?
+太 | tài | too, so
+热 | rè | hot
+冷 | lěng | cold
+下雨 | xià yǔ | to rain
+雨 | yǔ | rain
+小姐 | xiǎojiě | Miss, young lady
+来 | lái | to come
+身体 | shēntǐ | body, health
+爱 | ài | to love, to like
+些 | xiē | some, a few
+水果 | shuǐguǒ | fruit
+水 | shuǐ | water
+
+# 13 | 他在学做中国菜呢 He is learning to cook Chinese food
+喂 | wéi | hello (on the phone)
+也 | yě | also, too
+学习 | xuéxí | to study, to learn
+学 | xué | to learn
+上午 | shàngwǔ | morning
+睡觉 | shuì jiào | to sleep
+电视 | diànshì | television
+喜欢 | xǐhuan | to like
+给 | gěi | to give; for, to
+打电话 | dǎ diànhuà | to make a phone call
+吧 | ba | particle: suggestion / "…, right?"
+
+# 14 | 她买了不少衣服 She has bought quite a few clothes
+东西 | dōngxi | thing, stuff
+一点儿 | yìdiǎnr | a little
+苹果 | píngguǒ | apple
+看见 | kànjiàn | to see
+先生 | xiānsheng | Mr., sir
+开 | kāi | to drive, to open
+车 | chē | car
+回来 | huílai | to come back
+分钟 | fēnzhōng | minute (duration)
+后 | hòu | after
+衣服 | yīfu | clothes
+漂亮 | piàoliang | beautiful, pretty
+啊 | a | particle: softens / shows feeling
+少 | shǎo | few, little
+不少 | bù shǎo | quite a lot
+这些 | zhèxiē | these
+都 | dōu | all, both
+
+# 15 | 我是坐飞机来的 I came here by air
+认识 | rènshi | to know (someone), to meet
+年 | nián | year
+大学 | dàxué | university
+饭店 | fàndiàn | restaurant, hotel
+出租车 | chūzūchē | taxi
+一起 | yìqǐ | together
+高兴 | gāoxìng | glad, happy
+听 | tīng | to listen
+飞机 | fēijī | airplane
+
+// ===================== HSK 2 (HSK标准教程2) =====================
+// Lessons marked "| upcoming" are in the app but switched off until you reach them.
+// When your class gets to a lesson, delete "| upcoming" from its line.
+
+# h2-1 | 九月去北京旅游最好 September is the best time to visit Beijing
+旅游 | lǚyóu | to travel, to take a trip
+觉得 | juéde | to think, to feel
+最 | zuì | most, the most
+为什么 | wèi shénme | why
+也 | yě | also, too
+运动 | yùndòng | sport; to exercise
+踢足球 | tī zúqiú | to play football (soccer)
+一起 | yìqǐ | together
+要 | yào | to want to, would like to; will
+新 | xīn | new
+它 | tā | it
+眼睛 | yǎnjing | eye
+花花 | Huāhua | Huahua (a cat's name)
+
+# h2-2 | 我每天六点起床 I get up at six every day | upcoming
+生病 | shēng bìng | to fall ill, to be sick
+每 | měi | every, each
+早上 | zǎoshang | (early) morning
+跑步 | pǎo bù | to run, to jog
+起床 | qǐ chuáng | to get up
+药 | yào | medicine
+身体 | shēntǐ | body, health
+出院 | chū yuàn | to leave hospital
+出 | chū | to go/come out
+高 | gāo | tall, high
+米 | mǐ | meter
+知道 | zhīdào | to know
+休息 | xiūxi | to rest
+忙 | máng | busy
+时间 | shíjiān | time
+
+# h2-3 | 左边那个红色的是我的 The red one on the left is mine | upcoming
+手表 | shǒubiǎo | watch
+千 | qiān | thousand
+报纸 | bàozhǐ | newspaper
+送 | sòng | to give (as a gift), to deliver
+一下 | yíxià | (verb +) a bit, briefly
+牛奶 | niúnǎi | milk
+房间 | fángjiān | room
+丈夫 | zhàngfu | husband
+旁边 | pángbiān | beside, next to
+真 | zhēn | really, truly
+粉色 | fěnsè | pink
+颜色 | yánsè | color
+左边 | zuǒbian | left side
+红色 | hóngsè | red
+红 | hóng | red
+
+# h2-4 | 这个工作是他帮我介绍的 He recommended me for this job | upcoming
+生日 | shēngrì | birthday
+快乐 | kuàilè | happy
+给 | gěi | to, for (给 + person + verb)
+接 | jiē | to pick up, to receive
+晚上 | wǎnshang | evening, night
+问 | wèn | to ask
+非常 | fēicháng | very, extremely
+开始 | kāishǐ | to begin, to start
+已经 | yǐjīng | already
+长 | cháng | long
+两 | liǎng | two (before a measure word)
+帮 | bāng | to help
+介绍 | jièshào | to introduce, to recommend
+
+# h2-5 | 就买这件吧 Take this one | upcoming
+外面 | wàimiàn | outside
+准备 | zhǔnbèi | to plan, to prepare
+就 | jiù | just, simply (then)
+鱼 | yú | fish
+吧 | ba | particle: suggestion
+件 | jiàn | measure word for clothes, matters
+还 | hái | still; fairly
+可以 | kěyǐ | not bad; can, may
+不错 | búcuò | pretty good
+考试 | kǎoshì | exam, test
+咖啡 | kāfēi | coffee
+对 | duì | to, toward (对 + person)
+以后 | yǐhòu | after, later
+
+# h2-6 | 你怎么不吃了 Why don't you eat more | upcoming
+门 | mén | door, gate
+外 | wài | outside
+自行车 | zìxíngchē | bike
+羊肉 | yángròu | mutton, lamb
+好吃 | hǎochī | delicious
+面条 | miàntiáo | noodles
+打篮球 | dǎ lánqiú | to play basketball
+因为 | yīnwèi | because
+所以 | suǒyǐ | so, therefore
+游泳 | yóu yǒng | to swim
+经常 | jīngcháng | often
+公斤 | gōngjīn | kilogram
+姐姐 | jiějie | older sister
+
+# h2-7 | 你家离公司远吗 Do you live far from your company | upcoming
+教室 | jiàoshì | classroom
+机场 | jīchǎng | airport
+路 | lù | road, way
+离 | lí | (distance) from
+公司 | gōngsī | company
+远 | yuǎn | far
+公共汽车 | gōnggòng qìchē | bus
+小时 | xiǎoshí | hour
+慢 | màn | slow
+快 | kuài | fast, quick
+过 | guò | to spend (time), to pass
+走 | zǒu | to walk, to go
+到 | dào | to arrive, to reach
+
+# h2-8 | 让我想想再告诉你 Let me think about it and I'll tell you later | upcoming
+再 | zài | again; then (later)
+让 | ràng | to let, to make (someone do)
+告诉 | gàosu | to tell
+等 | děng | to wait
+找 | zhǎo | to look for
+事情 | shìqing | thing, matter
+服务员 | fúwùyuán | waiter, attendant
+白 | bái | white
+黑 | hēi | black
+贵 | guì | expensive
+
+# h2-9 | 题太多，我没做完 There were too many questions; I didn't finish | upcoming
+错 | cuò | wrong
+从 | cóng | from
+跳舞 | tiào wǔ | to dance
+第一 | dì yī | first
+希望 | xīwàng | to hope
+问题 | wèntí | question, problem
+欢迎 | huānyíng | to welcome
+上班 | shàng bān | to go to work
+懂 | dǒng | to understand
+完 | wán | to finish
+题 | tí | question (in a test)
+
+# h2-10 | 别找了，手机在桌子上呢 Stop looking, your phone is on the desk | upcoming
+课 | kè | class, lesson
+帮助 | bāngzhù | to help
+别 | bié | don't
+哥哥 | gēge | older brother
+鸡蛋 | jīdàn | egg
+西瓜 | xīguā | watermelon
+正在 | zhèngzài | in the middle of (-ing)
+手机 | shǒujī | cell phone
+洗 | xǐ | to wash
+
+# h2-11 | 他比我大三岁 He is three years older than me | upcoming
+唱歌 | chàng gē | to sing
+男 | nán | male, man
+女 | nǚ | female, woman
+孩子 | háizi | child
+右边 | yòubian | right side
+比 | bǐ | than (comparison)
+便宜 | piányi | cheap
+说话 | shuō huà | to speak, to talk
+可能 | kěnéng | maybe, probably
+去年 | qùnián | last year
+姓 | xìng | family name; to be surnamed
+
+# h2-12 | 你穿得太少了 You wear too little | upcoming
+得 | de | particle: verb + 得 + how (degree)
+妻子 | qīzi | wife
+雪 | xuě | snow
+零 | líng | zero
+度 | dù | degree (temperature)
+穿 | chuān | to wear, to put on
+进 | jìn | to enter, to come in
+弟弟 | dìdi | younger brother
+近 | jìn | near, close
+
+# h2-13 | 门开着呢 The door is open | upcoming
+着 | zhe | particle: ongoing state
+手 | shǒu | hand
+拿 | ná | to hold, to take
+铅笔 | qiānbǐ | pencil
+班 | bān | class, team
+长 | zhǎng | to grow
+笑 | xiào | to smile, to laugh
+宾馆 | bīnguǎn | hotel
+一直 | yìzhí | straight; all along
+往 | wǎng | towards
+路口 | lùkǒu | crossing, intersection
+
+# h2-14 | 你看过那个电影吗 Have you seen that movie | upcoming
+意思 | yìsi | meaning
+有意思 | yǒu yìsi | interesting, fun
+但是 | dànshì | but
+虽然 | suīrán | although
+次 | cì | time(s) (frequency)
+玩儿 | wánr | to play, to have fun
+晴 | qíng | sunny
+百 | bǎi | hundred
+
+# h2-15 | 新年就要到了 The New Year is coming | upcoming
+日 | rì | day, date
+新年 | xīnnián | New Year
+票 | piào | ticket
+火车站 | huǒchēzhàn | train station
+大家 | dàjiā | everybody
+更 | gèng | even more
+妹妹 | mèimei | younger sister
+阴 | yīn | cloudy, overcast
