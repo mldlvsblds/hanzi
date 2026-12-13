@@ -1120,7 +1120,8 @@ const AUTH_ERRORS = {
   'auth/email-already-in-use': 'There is already an account with this email — sign in instead.',
   'auth/invalid-credential': 'Wrong email or password.', 'auth/wrong-password': 'Wrong email or password.', 'auth/user-not-found': 'No account with this email yet — create one.',
   'auth/too-many-requests': 'Too many attempts. Please wait a minute and try again.',
-  'auth/network-request-failed': 'No internet connection.',
+  'auth/network-request-failed': 'Can\'t reach Google\'s sign-in servers. Check your internet — if you\'re on a network that blocks Google, turn on your VPN. You can keep studying; progress is saved on this device and syncs once you\'re signed in.',
+  'auth/internal-error': 'Can\'t reach Google\'s sign-in servers. Check your internet — if you\'re on a network that blocks Google, turn on your VPN. You can keep studying; progress is saved on this device and syncs once you\'re signed in.',
   'auth/popup-closed-by-user': 'The Google window was closed before signing in.',
   'auth/unauthorized-domain': 'This website address isn\'t allowed to sign in yet.',
 };
@@ -1165,7 +1166,7 @@ routes.login = () => {
       catch (x) {
         if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment', 'auth/cancelled-popup-request'].includes(x.code)) {
           try { await cloud.auth.signInWithRedirect(p); } catch (y) { err(authMsg(y)); }
-        } else err(authMsg(x) + (x.code === 'auth/popup-closed-by-user' ? '' : ' You can also sign in with email.'));
+        } else err(authMsg(x) + (['auth/popup-closed-by-user', 'auth/internal-error', 'auth/network-request-failed'].includes(x.code) ? '' : ' You can also sign in with email.'));
       }
     };
     $('#ef').onsubmit = async e => {
