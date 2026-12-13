@@ -51,7 +51,7 @@ function ttsSpeak(text) {
 // Recorded audio (audio/<fnv-hash>.m4a, made by tools/make_audio.py) is preferred;
 // the device voice is only used for texts without a recording (e.g. your own words).
 let audioIndex = null;
-fetch('audio/index.json').then(r => r.ok ? r.json() : null).then(j => { if (j) audioIndex = new Set(j.files); }).catch(() => { });
+fetch('audio/index.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => { if (j) audioIndex = new Set(j.files); }).catch(() => { });
 const fnv = s => { let h = 0x811c9dc5; for (const b of new TextEncoder().encode(s)) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
 const player = typeof Audio !== 'undefined' ? new Audio() : null; // one element, so iOS keeps allowing playback
 function speak(text) {
