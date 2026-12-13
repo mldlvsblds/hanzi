@@ -1,6 +1,6 @@
 // Offline support: app files are network-first (so updates show up right away),
 // stroke data and the Hanzi Writer library from the CDN are cache-first.
-const CACHE = 'hanzi-v7';
+const CACHE = 'hanzi-v8';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'grammar.js', 'slice.js', 'firebase-config.js', 'data/drills.js', 'data/words.txt', 'data/grammar.json', 'data/cards.json', 'manifest.json', 'icons/icon-192.png',
   'https://cdn.jsdelivr.net/npm/hanzi-writer@3.5.0/dist/hanzi-writer.min.js'];
 

@@ -80,15 +80,23 @@ let audioIndex = null;
 fetch('audio/index.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => { if (j) audioIndex = new Set(j.files); }).catch(() => { });
 const fnv = s => { let h = 0x811c9dc5; for (const b of new TextEncoder().encode(s)) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
 const player = typeof Audio !== 'undefined' ? new Audio() : null; // one element, so iOS keeps allowing playback
+let speakSeq = 0; // only the newest request may fall back to the device voice
+function stopSpeech() {
+  speakSeq++;
+  try { speechSynthesis.cancel(); } catch (e) { }
+  if (player) player.pause();
+}
 function speak(text) {
   text = String(text).trim();
-  const k = fnv(text);
+  const k = fnv(text), my = ++speakSeq;
+  try { speechSynthesis.cancel(); } catch (e) { }
   if (player && audioIndex && audioIndex.has(k)) {
-    try { speechSynthesis.cancel(); } catch (e) { }
     player.pause(); player.src = 'audio/' + k + '.m4a';
-    player.play().catch(() => ttsSpeak(text));
+    // An interrupted play() rejects too (AbortError) — that must not read the OLD word aloud.
+    player.play().catch(e => { if (my === speakSeq && e && e.name !== 'AbortError') ttsSpeak(text); });
     return;
   }
+  if (player) player.pause();
   ttsSpeak(text);
 }
 const audioBtn = text => `<button class="icon-btn say" data-say="${esc(text)}" aria-label="Play pronunciation">🔊</button>`;
@@ -217,7 +225,7 @@ const routes = {};
 function go(h) { if (location.hash === h) render(); else location.hash = h; }
 window.addEventListener('hashchange', render);
 function render() {
-  cleanupWriters();
+  cleanupWriters(); stopSpeech();
   const [, name = 'home', ...rest] = (location.hash || '#/home').split('/');
   $$('.nav a').forEach(a => a.classList.toggle('on', a.dataset.r === name || (name === 'notes' && a.dataset.r === 'grammar')));
   (routes[name] || routes.home)(...rest.map(decodeURIComponent));
@@ -367,6 +375,7 @@ function cardSession(queue) {
       view().innerHTML = `<div class="done"><h1>🎉 Done!</h1><p>${done} cards reviewed.</p><a class="btn primary" href="#/cards">Back</a> <a class="btn" href="#/write">Practice writing</a></div>`; return;
     }
     const w = queue[0];
+    stopSpeech(); // nothing from the previous card keeps playing
     const front = cardMode === 'h2m' ? `<div class="big-h">${esc(w.h)}</div>`
       : cardMode === 'm2h' ? `<div class="big-m">${esc(w.m)}</div>`
         : `<div class="big-m">🔊</div><p class="muted">Tap to listen again</p>`;
