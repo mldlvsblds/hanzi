@@ -429,3 +429,19 @@ body.gaming { overflow: hidden; overscroll-behavior: none; }
 .sl-name label { font-weight: 600; display: block; margin-bottom: 6px; }
 .sl-name .row { flex-wrap: nowrap; }
 .sl-name input { flex: 1; min-width: 0; }
+
+/* pinyin under hanzi in grammar practice */
+.pysent { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; row-gap: 6px; }
+.opt.pysent { justify-content: flex-start; }
+.pw { display: inline-flex; flex-direction: column; align-items: center; margin: 0 1px; }
+.pw-h { line-height: 1.2; }
+.pw-p { font-size: .62rem; font-weight: 600; line-height: 1.1; letter-spacing: 0; font-family: var(--font); white-space: nowrap; }
+.gsent .pw-p { font-size: .9rem; }
+.gsent .pw { margin: 0 3px; }
+.tile-w .pw-p { font-size: .72rem; margin-top: 2px; }
+.pw-punct .pw-h { color: var(--muted); }
+.nopy .pw-p { display: none; }
+.pytoggle { margin-left: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font: inherit; font-size: .8rem; font-weight: 700; border-radius: 99px; padding: 4px 10px; min-height: 0; cursor: pointer; }
+.pytoggle.on { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.opt-h .pw-p { font-size: .8rem; margin-top: 2px; }
+.tile-w.used .pw-p { visibility: hidden; }
