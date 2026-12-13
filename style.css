@@ -406,3 +406,9 @@ body.gaming { overflow: hidden; overscroll-behavior: none; }
 .sl-rv { text-align: left; display: grid; grid-template-columns: auto auto 1fr; gap: 10px; align-items: baseline; background: var(--surface-2); border: 0; border-radius: 12px; padding: 8px 12px; font: inherit; color: var(--ink); cursor: pointer; min-height: 0; }
 .sl-rv b { font-family: var(--kai); font-size: 1.4rem; }
 .sl-rv .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.sl-extras { margin-top: -4px; }
+.sl-fx { display: inline-flex; gap: 8px; font-size: .95rem; }
+.sl-fx span { background: var(--surface); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; }
+#slHearts.gain { animation: slheart .5s ease-out; }
+@keyframes slheart { 40% { transform: scale(1.35); } }
