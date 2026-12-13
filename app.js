@@ -245,6 +245,7 @@ routes.home = () => {
     <a class="tile" href="#/write"><b>✍️ Write hanzi</b><span>Stroke-by-stroke with your finger or Pencil</span></a>
     <a class="tile accent" href="#/grammar"><b>🧱 Grammar</b><span>Build sentences, earn stars</span></a>
     <a class="tile" href="#/quiz"><b>🎯 Drills & mock exam</b><span>Radicals, tones, strokes, sentences…</span></a>
+    <a class="tile wide game" href="#/slice"><b>🔪 切字 Slice</b><span>Swipe the right hanzi before it falls</span></a>
   </div>
   <h2>Lessons to practice</h2>
   <p class="muted small">Everything in the app uses the lessons you select here.</p>

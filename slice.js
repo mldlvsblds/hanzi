@@ -1,0 +1,264 @@
+'use strict';
+/* 切字 Slice — a clue appears, characters fly up, swipe the one that matches.
+   Uses the words from the selected lessons (1–2 character words). */
+
+const SLICE_MODES = [['mix', 'Mix'], ['meaning', 'Meaning'], ['pinyin', 'Pinyin'], ['listen', 'Listen']];
+
+function slicePool() {
+  const ok = w => { const c = hanChars(w.h); return c.length >= 1 && c.length <= 2 && c.join('') === w.h && !/\(a name\)|surname/i.test(w.m); };
+  const uniqH = list => list.filter((w, i, a) => a.findIndex(x => x.h === w.h) === i);
+  let pool = uniqH(active().filter(ok));
+  if (pool.length < 8) pool = uniqH(state.words.filter(ok));
+  return pool;
+}
+
+routes.slice = () => {
+  const best = store.get('sliceBest', 0), mode = store.get('sliceMode', 'mix');
+  view().innerHTML = `
+  <div class="slice-intro">
+    <div class="slice-hero" aria-hidden="true"><span>切</span><span>字</span></div>
+    <h1>Slice the hanzi</h1>
+    <p class="muted">A clue appears at the top. Characters fly up — <b>swipe through the one that matches</b>.
+    Slice a wrong one or let the right one fall, and you lose a heart.</p>
+    <p class="muted small">Clue type</p>
+    <div class="seg" id="slMode">${SLICE_MODES.map(([k, t]) => `<button data-v="${k}" class="${mode === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+    <button class="btn primary slice-go" id="slGo">Play</button>
+    ${best ? `<p class="muted">Your best: <b>${best}</b></p>` : ''}
+    <p class="muted small">${slicePool().length} words from your selected lessons</p>
+  </div>`;
+  $('#slMode').onclick = e => { const b = e.target.closest('button'); if (!b) return; store.set('sliceMode', b.dataset.v); $$('#slMode button').forEach(x => x.classList.toggle('on', x === b)); };
+  $('#slGo').onclick = () => startSlice(store.get('sliceMode', 'mix'));
+};
+
+function startSlice(mode) {
+  const pool = slicePool();
+  view().innerHTML = `
+  <div class="slice" id="slice">
+    <canvas id="slCv" aria-label="Slice game: swipe the matching character"></canvas>
+    <div class="sl-hud"><a href="#/slice" class="sl-x" aria-label="Quit">✕</a><span id="slHearts"></span><span class="sl-score" id="slScore">0</span></div>
+    <div class="sl-prompt" id="slPrompt" aria-live="polite"></div>
+    <div class="sl-over hidden" id="slOver"></div>
+  </div>`;
+  document.body.classList.add('gaming');
+  const wrap = $('#slice'), cv = $('#slCv'), ctx = cv.getContext('2d');
+  const col = { ink: cssVar('--ink'), surface: cssVar('--surface'), line: cssVar('--line'), accent: cssVar('--accent'), good: cssVar('--good'), bad: cssVar('--bad'), muted: cssVar('--muted') };
+  const kai = cssVar('--kai') || 'serif';
+  let W = 0, H = 0, R = 40;
+  const fit = () => {
+    const top = $('header.top').getBoundingClientRect().bottom, navTop = $('.nav').getBoundingClientRect().top;
+    W = wrap.clientWidth; H = Math.max(300, navTop - top);
+    wrap.style.top = top + 'px'; wrap.style.height = H + 'px';
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    R = Math.max(32, Math.min(54, Math.min(W, H) * 0.09));
+  };
+  fit();
+  addEventListener('resize', fit);
+
+  // ---- game state ----
+  let items = [], pieces = [], sparks = [], floats = [], trail = [];
+  let score = 0, lives = 3, combo = 0, right = 0, waveIn = 0.9, sinceTarget = 0, shake = 0, over = false, last = null;
+  let target = null, kind = 'meaning';
+  const toReview = new Map();
+  const norm = p => stripTone(String(p)).toLowerCase().replace(/[^a-zü]/g, '');
+  const matches = w => w.h === target.h || ((kind === 'pinyin' || kind === 'listen') && w.p.toLowerCase().replace(/\s/g, '') === target.p.toLowerCase().replace(/\s/g, '')) || (kind === 'meaning' && w.m === target.m);
+  const hearts = () => { $('#slHearts').innerHTML = [0, 1, 2].map(i => `<span class="${i < lives ? '' : 'lost'}">♥</span>`).join(''); };
+  hearts();
+
+  function newTarget() {
+    const prev = target;
+    const flying = new Set(items.filter(i => i.alive).map(i => i.w.h)); // never pick a word that is already falling
+    const fresh = pool.filter(w => w !== prev && !flying.has(w.h));
+    target = pick(fresh.length ? fresh : pool);
+    kind = mode === 'mix' ? pick(['meaning', 'meaning', 'pinyin', 'listen']) : mode;
+    const p = $('#slPrompt');
+    p.innerHTML = kind === 'meaning' ? `<span class="sl-lab">Slice</span><b>${esc(target.m)}</b>`
+      : kind === 'pinyin' ? `<span class="sl-lab">Slice</span><b class="sl-py">${toneHtml(target.p)}</b>`
+        : `<span class="sl-lab">Slice what you hear</span><button class="sl-say" id="slSay" aria-label="Play again">🔊</button>`;
+    p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop');
+    if (kind === 'listen') { speak(target.h); $('#slSay').onclick = () => speak(target.h); }
+    sinceTarget = 99; // the next wave always carries the target
+  }
+
+  function similar(n) { // look-alike / sound-alike distractors first
+    const tc = hanChars(target.h), comps = c => { const d = typeof CARDS !== 'undefined' && CARDS && CARDS.chars[c]; return d ? [d.r, d.s, d.p].filter(Boolean) : []; };
+    const tComp = new Set(tc.flatMap(comps));
+    return pool.filter(w => !matches(w))
+      .map(w => {
+        const c = hanChars(w.h); let s = Math.random() * 2;
+        if (c.length === tc.length) s += 1;
+        if (c.some(x => tc.includes(x))) s += 1.5;
+        if (c.flatMap(comps).some(x => tComp.has(x))) s += 2;
+        if (norm(w.p) === norm(target.p)) s += 1.5;
+        return [s, w];
+      }).sort((a, b) => b[0] - a[0]).slice(0, n * 2).map(x => x[1]).sort(() => Math.random() - .5).slice(0, n);
+  }
+
+  const level = () => Math.min(10, Math.floor(right / 4));
+  const grav = () => H * (1.05 + level() * 0.05);
+  function launch(w, delay, slot, slots) {
+    const g = grav(), x = W * (0.12 + 0.76 * (slot + 0.2 + Math.random() * 0.6) / slots);
+    const apex = H * (0.2 + Math.random() * 0.25);
+    const vy = -Math.sqrt(2 * g * (H + R - apex)), tFlight = -2 * vy / g;
+    const vx = (W / 2 - x) * (0.2 + Math.random() * 0.5) / tFlight;
+    items.push({ w, x, y: H + R * 1.2, vx, vy, rot: (Math.random() - .5) * .25, vr: (Math.random() - .5) * .5, wide: hanChars(w.h).length > 1, delay, alive: true });
+  }
+  function wave() {
+    const n = Math.min(4, 2 + (level() >= 3 ? 1 : 0) + (Math.random() < 0.25 ? 1 : 0));
+    const targetUp = items.some(it => it.alive && it.w.h === target.h);
+    const words = similar(n);
+    if (!targetUp && (sinceTarget >= 1 || Math.random() < 0.6)) { words[Math.random() * words.length | 0] = target; sinceTarget = 0; } else sinceTarget++;
+    const slots = shuffle(words.map((_, i) => i));
+    words.forEach((w, i) => launch(w, i * 0.22, slots[i], words.length));
+    waveIn = Math.max(0.85, 1.9 - level() * 0.1);
+  }
+
+  function slice(it, ang) {
+    it.alive = false;
+    const nx = -Math.sin(ang), ny = Math.cos(ang);
+    [1, -1].forEach(side => pieces.push({ ...it, side, ang, vx: it.vx + nx * 140 * side, vy: Math.min(it.vy, 0) * 0.3 + ny * 140 * side, life: 1 }));
+    const ok = matches(it.w);
+    for (let i = 0; i < 14; i++) { const a = Math.random() * Math.PI * 2, s = 80 + Math.random() * 220; sparks.push({ x: it.x, y: it.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, c: ok ? col.good : col.bad }); }
+    if (ok) {
+      combo++; right++;
+      const pts = 10 * (1 + Math.floor(combo / 3));
+      score += pts; $('#slScore').textContent = score;
+      floats.push({ x: it.x, y: it.y - R, text: `+${pts}${combo >= 3 ? `  ×${1 + Math.floor(combo / 3)}` : ''}`, c: col.good, life: 1 });
+      floats.push({ x: it.x, y: it.y + R * 1.1, text: `${it.w.h} ${it.w.p}`, c: col.ink, life: 1, small: true });
+      speak(it.w.h);
+      newTarget();
+    } else {
+      combo = 0; lives--; hearts(); shake = 0.35;
+      try { navigator.vibrate && navigator.vibrate(90); } catch (e) { }
+      floats.push({ x: it.x, y: it.y - R, text: `${it.w.h} = ${it.w.m}`, c: col.bad, life: 1.4, small: true });
+      toReview.set(target.h, target); toReview.set(it.w.h, it.w);
+      if (lives <= 0) end();
+    }
+  }
+  function missed(it) {
+    combo = 0; lives--; hearts(); shake = 0.25;
+    floats.push({ x: Math.min(W - 80, Math.max(80, it.x)), y: H - 40, text: `Missed ${it.w.h} ${it.w.p}`, c: col.bad, life: 1.6, small: true });
+    toReview.set(it.w.h, it.w);
+    if (lives <= 0) end(); else newTarget();
+  }
+
+  // ---- input ----
+  const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() }; };
+  let down = false;
+  cv.onpointerdown = e => { if (over) return; down = true; last = pos(e); trail = [last]; try { cv.setPointerCapture(e.pointerId); } catch (_) { } };
+  cv.onpointermove = e => {
+    if (!down || over) return;
+    const p = pos(e), dx = p.x - last.x, dy = p.y - last.y;
+    if (dx * dx + dy * dy < 9) return;
+    trail.push(p);
+    for (const it of items) {
+      if (!it.alive || it.delay > 0) continue;
+      const hr = it.wide ? R * 1.3 : R * 1.05;
+      // distance from item centre to the swipe segment
+      const l2 = dx * dx + dy * dy, t = Math.max(0, Math.min(1, ((it.x - last.x) * dx + (it.y - last.y) * dy) / l2));
+      const cx = last.x + t * dx - it.x, cy = last.y + t * dy - it.y;
+      if (cx * cx + cy * cy < hr * hr) { slice(it, Math.atan2(dy, dx)); if (over) break; }
+    }
+    last = p;
+  };
+  cv.onpointerup = cv.onpointercancel = () => { down = false; };
+
+  // ---- drawing ----
+  function tile(it, alpha = 1) {
+    ctx.globalAlpha = alpha;
+    const w = it.wide ? R * 2.7 : R * 2, h = it.wide ? R * 1.75 : R * 2;
+    ctx.fillStyle = col.surface; ctx.strokeStyle = col.line; ctx.lineWidth = 2;
+    ctx.shadowColor = 'rgba(0,0,0,.18)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
+    ctx.beginPath();
+    if (it.wide) ctx.roundRect(-w / 2, -h / 2, w, h, h / 2); else ctx.arc(0, 0, R, 0, Math.PI * 2);
+    ctx.fill(); ctx.shadowColor = 'transparent'; ctx.stroke();
+    ctx.fillStyle = col.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `${Math.round(it.wide ? R * 0.95 : R * 1.15)}px ${kai}`;
+    ctx.fillText(it.w.h, 0, R * 0.04);
+    ctx.globalAlpha = 1;
+  }
+  function draw() {
+    ctx.save();
+    ctx.clearRect(0, 0, W, H);
+    if (shake > 0) ctx.translate((Math.random() - .5) * 14 * shake, (Math.random() - .5) * 14 * shake);
+    for (const it of items) if (it.alive && it.delay <= 0) { ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(it.rot); tile(it); ctx.restore(); }
+    for (const p of pieces) {
+      ctx.save(); ctx.translate(p.x, p.y);
+      ctx.rotate(p.ang); ctx.beginPath(); ctx.rect(-R * 3, p.side > 0 ? 0 : -R * 3, R * 6, R * 3); ctx.clip(); ctx.rotate(-p.ang);
+      ctx.rotate(p.rot); tile(p, Math.max(0, p.life)); ctx.restore();
+    }
+    for (const s of sparks) { ctx.globalAlpha = Math.max(0, s.life); ctx.fillStyle = s.c; ctx.beginPath(); ctx.arc(s.x, s.y, 3.5, 0, Math.PI * 2); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    const now = performance.now();
+    trail = trail.filter(p => now - p.t < 140);
+    if (trail.length > 1) {
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = col.accent;
+      for (let i = 1; i < trail.length; i++) {
+        ctx.globalAlpha = i / trail.length; ctx.lineWidth = 2 + 7 * i / trail.length;
+        ctx.beginPath(); ctx.moveTo(trail[i - 1].x, trail[i - 1].y); ctx.lineTo(trail[i].x, trail[i].y); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+    for (const f of floats) {
+      ctx.globalAlpha = Math.max(0, Math.min(1, f.life)); ctx.fillStyle = f.c; ctx.textAlign = 'center';
+      ctx.font = `700 ${f.small ? 17 : 24}px ${cssVar('--font') || 'sans-serif'}`;
+      ctx.fillText(f.text, Math.min(W - 60, Math.max(60, f.x)), f.y);
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  // ---- loop ----
+  let prevT = performance.now(), raf = 0;
+  function step(now) {
+    if (!cv.isConnected) return stop();
+    const dt = Math.min(0.05, (now - prevT) / 1000); prevT = now;
+    if (!over) {
+      waveIn -= dt; if (waveIn <= 0) wave();
+      const g = grav();
+      for (const it of items) {
+        if (!it.alive) continue;
+        if (it.delay > 0) { it.delay -= dt; continue; }
+        it.x += it.vx * dt; it.y += it.vy * dt; it.vy += g * dt; it.rot += it.vr * dt;
+        if (it.vy > 0 && it.y > H + R * 1.5) { it.alive = false; if (it.w.h === target.h) missed(it); }
+      }
+      items = items.filter(it => it.alive);
+    }
+    for (const p of pieces) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += H * 1.6 * dt; p.rot += p.vr * 3 * dt; p.life -= dt * 1.1; }
+    pieces = pieces.filter(p => p.life > 0 && p.y < H + R * 3);
+    for (const s of sparks) { s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 500 * dt; s.life -= dt * 2; }
+    sparks = sparks.filter(s => s.life > 0);
+    for (const f of floats) { f.y -= 40 * dt; f.life -= dt; }
+    floats = floats.filter(f => f.life > 0);
+    shake = Math.max(0, shake - dt);
+    draw();
+    raf = requestAnimationFrame(step);
+  }
+  function stop() { cancelAnimationFrame(raf); removeEventListener('resize', fit); document.body.classList.remove('gaming'); }
+
+  function end() {
+    over = true; down = false;
+    const best = store.get('sliceBest', 0), isBest = score > best;
+    if (isBest) store.set('sliceBest', score);
+    const list = [...toReview.values()];
+    setTimeout(() => {
+      const o = $('#slOver'); if (!o) return;
+      o.innerHTML = `<div class="sl-card">
+        <h2>${isBest && score ? '🎉 New best!' : 'Game over'}</h2>
+        <div class="sl-big">${score}</div>
+        <p class="muted">${right} sliced right · best ${Math.max(best, score)}</p>
+        ${list.length ? `<h3>Worth another look</h3><div class="sl-review">${list.slice(0, 8).map(w => `<button class="sl-rv" data-say="${esc(w.h)}"><b>${esc(w.h)}</b><span>${toneHtml(w.p)}</span><span class="muted">${esc(w.m)}</span></button>`).join('')}</div>` : ''}
+        <div class="row center"><button class="btn primary" id="slAgain">Play again</button>${list.length ? '<button class="btn" id="slReview">Review as cards</button>' : ''}<a class="btn" href="#/home">Home</a></div>
+      </div>`;
+      o.classList.remove('hidden');
+      $('#slAgain').onclick = () => { stop(); startSlice(mode); };
+      const rv = $('#slReview');
+      if (rv) rv.onclick = () => { stop(); addEventListener('hashchange', () => cardSession(list), { once: true }); go('#/cards'); };
+    }, 700);
+  }
+
+  newTarget();
+  raf = requestAnimationFrame(step);
+  window.__slice = { get state() { return { score, lives, combo, right, target: target && target.h, kind, items: items.filter(i => i.delay <= 0).map(i => ({ h: i.w.h, x: i.x, y: i.y })), over }; } }; // test hook
+}

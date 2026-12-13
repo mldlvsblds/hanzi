@@ -370,3 +370,39 @@ ul.words li:first-child { border-top: 0; }
 .mini-seg button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 .tone-legend { display: block; font-size: .85rem; margin-top: 4px; }
 .tone-legend span { margin-right: 8px; }
+
+/* 切字 Slice game */
+.tile.wide { grid-column: 1 / -1; }
+.tile.game { background: linear-gradient(135deg, var(--accent-soft), var(--surface)); }
+body.gaming { overflow: hidden; overscroll-behavior: none; }
+.slice-intro { text-align: center; padding-top: 10px; }
+.slice-intro .seg { max-width: 420px; margin: 0 auto 18px; }
+.slice-hero { display: flex; justify-content: center; gap: 14px; margin: 10px 0 4px; }
+.slice-hero span { font-family: var(--kai); font-size: 54px; width: 92px; height: 92px; display: grid; place-items: center; border-radius: 50%; background: var(--surface); border: 2px solid var(--line); box-shadow: var(--shadow); }
+.slice-hero span:first-child { transform: rotate(-12deg); }
+.slice-hero span:last-child { transform: rotate(10deg) translateY(10px); }
+.slice-go { font-size: 1.15rem; padding: 14px 48px; }
+.slice { position: fixed; left: 0; right: 0; z-index: 4; background: var(--bg); overflow: hidden; }
+.slice canvas { position: absolute; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
+.sl-hud { position: absolute; top: 8px; left: 12px; right: 12px; display: flex; align-items: center; gap: 12px; pointer-events: none; font-weight: 700; }
+.sl-hud a { pointer-events: auto; }
+.sl-x { color: var(--muted); text-decoration: none; font-size: 1.3rem; padding: 4px 6px; }
+#slHearts { color: var(--bad); font-size: 1.35rem; letter-spacing: 2px; }
+#slHearts .lost { color: var(--line); }
+.sl-score { margin-left: auto; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.sl-prompt { position: absolute; top: 48px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 32px); text-align: center; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 18px; padding: 8px 20px 10px; pointer-events: none; }
+.sl-prompt.pop { animation: slpop .25s ease-out; }
+@keyframes slpop { from { transform: translateX(-50%) scale(.85); opacity: .4; } }
+.sl-lab { display: block; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.sl-prompt b { font-size: 1.35rem; }
+.sl-py { font-size: 1.6rem !important; }
+.sl-say { pointer-events: auto; border: 0; background: var(--accent-soft); border-radius: 12px; font-size: 1.4rem; padding: 4px 16px; min-height: 0; cursor: pointer; margin-top: 4px; }
+.sl-over { position: absolute; inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 70%, transparent); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); padding: 16px; overflow-y: auto; }
+.sl-card { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); padding: 18px 20px; text-align: center; width: min(420px, 100%); animation: slpop2 .3s ease-out; }
+@keyframes slpop2 { from { transform: scale(.9); opacity: 0; } }
+.sl-card h2 { margin: .2em 0 0; }
+.sl-big { font-size: 3.2rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.sl-review { display: grid; gap: 6px; margin-bottom: 14px; text-align: left; }
+.sl-rv { text-align: left; display: grid; grid-template-columns: auto auto 1fr; gap: 10px; align-items: baseline; background: var(--surface-2); border: 0; border-radius: 12px; padding: 8px 12px; font: inherit; color: var(--ink); cursor: pointer; min-height: 0; }
+.sl-rv b { font-family: var(--kai); font-size: 1.4rem; }
+.sl-rv .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
