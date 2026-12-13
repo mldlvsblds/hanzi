@@ -19,6 +19,85 @@ function slicePool() {
   return pool;
 }
 
+
+// ---------- scoreboard ----------
+// Mine: top 10 on this device. Friends: one best score per signed-in player in Firestore slice/{uid}.
+const sliceTop = () => store.get('sliceTop', []);
+function saveLocalScore(score, mode) {
+  if (!score) return -1;
+  const t = Date.now();
+  const list = [...sliceTop(), { score, mode, t }].sort((a, b) => b.score - a.score).slice(0, 10);
+  store.set('sliceTop', list);
+  return list.findIndex(x => x.t === t);
+}
+const sliceSignedIn = () => typeof cloud !== 'undefined' && cloud.ready && !!cloud.user;
+const cleanName = v => String(v || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
+async function submitOnline(score) {
+  const name = cleanName(store.get('sliceName', ''));
+  if (!sliceSignedIn()) return 'signedout';
+  if (!name) return 'needname';
+  const ref = cloud.db.collection('slice').doc(cloud.user.uid);
+  try {
+    const cur = await ref.get();
+    const prev = cur.exists ? cur.data().score || 0 : 0;
+    if (score <= prev && cur.exists && cur.data().name === name) return 'kept:' + prev;
+    await ref.set({ name, score: Math.max(score, prev), t: firebase.firestore.FieldValue.serverTimestamp() });
+    return score > prev ? 'new' : 'kept:' + prev;
+  } catch (e) { return 'error'; }
+}
+async function fetchBoard() {
+  const q = await cloud.db.collection('slice').orderBy('score', 'desc').limit(25).get();
+  return q.docs.map(d => ({ uid: d.id, ...d.data() }));
+}
+function boardRows(list, mine) {
+  const medal = i => ['🥇', '🥈', '🥉'][i] || (i + 1);
+  return `<ol class="board">${list.map((r, i) => `<li class="${mine(r) ? 'me' : ''}"><span class="rk">${medal(i)}</span><span class="nm">${esc(r.name)}</span><b>${r.score}</b></li>`).join('')}</ol>`;
+}
+function nameForm(id, label) {
+  return `<form class="sl-name" id="${id}"><label for="${id}In">${label}</label><div class="row"><input id="${id}In" maxlength="20" autocomplete="nickname" placeholder="e.g. Xiǎo Lóng" value="${esc(store.get('sliceName', ''))}"><button class="btn primary">Save</button></div><p class="muted small">Friends who are signed in see this name next to your best score. Don't use your full name if you'd rather not.</p></form>`;
+}
+function bindNameForm(id, after) {
+  const f = $('#' + id); if (!f) return;
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const n = cleanName($('#' + id + 'In').value);
+    if (!n) { toast('Pick a nickname first'); return; }
+    store.set('sliceName', n);
+    const best = Math.max(0, ...sliceTop().map(x => x.score));
+    const res = best ? await submitOnline(best) : 'ok';
+    if (res === 'error') toast('Could not reach the scoreboard — try again later'); else toast('Saved');
+    after && after();
+  };
+}
+async function renderBoard(el, tab) {
+  if (!el) return;
+  if (tab === 'mine') {
+    const l = sliceTop();
+    el.innerHTML = l.length ? boardRows(l.map(x => ({ name: new Date(x.t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ' · ' + (SLICE_MODES.find(m => m[0] === x.mode) || ['', ''])[1], score: x.score })), () => false)
+      : '<p class="muted">No games yet — your top 10 will show up here.</p>';
+    return;
+  }
+  if (!sliceSignedIn()) {
+    el.innerHTML = `<p class="muted">${typeof cloud !== 'undefined' && cloud.ready ? '<a href="#/login">Sign in</a> to compete with friends.' : 'The friends scoreboard needs an internet connection.'}</p>`;
+    return;
+  }
+  if (!cleanName(store.get('sliceName', ''))) {
+    el.innerHTML = nameForm('nmBoard', 'Pick a nickname to join the scoreboard');
+    bindNameForm('nmBoard', () => renderBoard(el, 'friends'));
+    return;
+  }
+  el.innerHTML = '<p class="muted">Loading scoreboard…</p>';
+  try {
+    const list = await fetchBoard();
+    const me = cloud.user.uid;
+    el.innerHTML = (list.length ? boardRows(list, r => r.uid === me) : '<p class="muted">Nobody on the board yet — be the first!</p>')
+      + `<p class="muted small sl-me">You play as <b>${esc(store.get('sliceName', ''))}</b> · <button class="linkbtn" id="nmChange">change</button></p>`;
+    $('#nmChange').onclick = () => { el.innerHTML = nameForm('nmBoard', 'Your nickname'); bindNameForm('nmBoard', () => renderBoard(el, 'friends')); };
+  } catch (e) {
+    el.innerHTML = '<p class="muted">Could not load the scoreboard right now.</p>';
+  }
+}
+
 routes.slice = () => {
   const best = store.get('sliceBest', 0), mode = store.get('sliceMode', 'mix');
   view().innerHTML = `
@@ -33,7 +112,15 @@ routes.slice = () => {
     <button class="btn primary slice-go" id="slGo">Play</button>
     ${best ? `<p class="muted">Your best: <b>${best}</b></p>` : ''}
     <p class="muted small">${slicePool().length} words from your selected lessons</p>
+    <section class="sl-boardbox">
+      <h2>🏆 Scoreboard</h2>
+      <div class="seg" id="slTab"><button data-v="friends" class="on">Friends</button><button data-v="mine">My top 10</button></div>
+      <div id="slBoard"></div>
+    </section>
   </div>`;
+  let tab = 'friends';
+  renderBoard($('#slBoard'), tab);
+  $('#slTab').onclick = e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.v; $$('#slTab button').forEach(x => x.classList.toggle('on', x === b)); renderBoard($('#slBoard'), tab); };
   $('#slMode').onclick = e => { const b = e.target.closest('button'); if (!b) return; store.set('sliceMode', b.dataset.v); $$('#slMode button').forEach(x => x.classList.toggle('on', x === b)); };
   $('#slGo').onclick = () => startSlice(store.get('sliceMode', 'mix'));
 };
@@ -283,17 +370,28 @@ function startSlice(mode) {
     over = true; down = false;
     const best = store.get('sliceBest', 0), isBest = score > best;
     if (isBest) store.set('sliceBest', score);
+    const localRank = saveLocalScore(score, mode);
+    const online = score ? submitOnline(score) : Promise.resolve(null);
     const list = [...toReview.values()];
     setTimeout(() => {
       const o = $('#slOver'); if (!o) return;
       o.innerHTML = `<div class="sl-card">
         <h2>${isBest && score ? '🎉 New best!' : 'Game over'}</h2>
         <div class="sl-big">${score}</div>
-        <p class="muted">${right} sliced right · best ${Math.max(best, score)}</p>
+        <p class="muted">${right} sliced right · best ${Math.max(best, score)}${localRank >= 0 ? ` · #${localRank + 1} in your top 10` : ''}</p>
+        <div id="slOnline" class="sl-online"></div>
         ${list.length ? `<h3>Worth another look</h3><div class="sl-review">${list.slice(0, 8).map(w => `<button class="sl-rv" data-say="${esc(w.h)}"><b>${esc(w.h)}</b><span>${toneHtml(w.p)}</span><span class="muted">${esc(w.m)}</span></button>`).join('')}</div>` : ''}
         <div class="row center"><button class="btn primary" id="slAgain">Play again</button>${list.length ? '<button class="btn" id="slReview">Review as cards</button>' : ''}<a class="btn" href="#/home">Home</a></div>
       </div>`;
       o.classList.remove('hidden');
+      online.then(res => {
+        const el = $('#slOnline'); if (!el || !res) return;
+        if (res === 'new') el.innerHTML = '🏆 New best on the friends scoreboard! <a href="#/slice">See ranking</a>';
+        else if (res.startsWith('kept:')) el.innerHTML = `Your best on the friends scoreboard is still <b>${res.slice(5)}</b>.`;
+        else if (res === 'needname') { el.innerHTML = nameForm('nmOver', 'Pick a nickname to put this score on the friends scoreboard'); bindNameForm('nmOver', () => { el.innerHTML = '🏆 You\'re on the friends scoreboard! <a href="#/slice">See ranking</a>'; }); }
+        else if (res === 'signedout') el.innerHTML = '<a href="#/login">Sign in</a> to compete with friends.';
+        else if (res === 'error') el.innerHTML = 'Couldn\'t reach the friends scoreboard — your score is saved on this device.';
+      });
       $('#slAgain').onclick = () => { stop(); startSlice(mode); };
       const rv = $('#slReview');
       if (rv) rv.onclick = () => { stop(); addEventListener('hashchange', () => cardSession(list), { once: true }); go('#/cards'); };
