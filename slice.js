@@ -137,16 +137,20 @@ function startSlice(mode) {
   document.body.classList.add('gaming');
   const wrap = $('#slice'), cv = $('#slCv'), ctx = cv.getContext('2d');
   const col = { ink: cssVar('--ink'), surface: cssVar('--surface'), line: cssVar('--line'), accent: cssVar('--accent'), good: cssVar('--good'), bad: cssVar('--bad'), muted: cssVar('--muted') };
-  const kai = cssVar('--kai') || 'serif';
-  let W = 0, H = 0, R = 40;
+  const kai = cssVar('--kai') || 'serif', uiFont = cssVar('--font') || 'sans-serif';
+  let W = 0, H = 0, R = 40, DPR = 1;
+  // Each tile (with its shadow and calligraphy) is drawn once into a small image and reused every frame.
+  // Shadows and big text are slow in iPhone Safari, so redrawing them 120×/s made the game lag.
+  const sprites = new Map();
   const fit = () => {
     const top = $('header.top').getBoundingClientRect().bottom, navTop = $('.nav').getBoundingClientRect().top;
     W = wrap.clientWidth; H = Math.max(300, navTop - top);
     wrap.style.top = top + 'px'; wrap.style.height = H + 'px';
-    const dpr = Math.min(2, devicePixelRatio || 1);
+    const dpr = DPR = Math.min(2, devicePixelRatio || 1);
     cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     R = Math.max(32, Math.min(54, Math.min(W, H) * 0.09));
+    sprites.clear();
   };
   fit();
   addEventListener('resize', fit);
@@ -283,9 +287,27 @@ function startSlice(mode) {
   cv.onpointerup = cv.onpointercancel = () => { down = false; };
 
   // ---- drawing ----
+  function sprite(it) {
+    const key = it.pow || it.w.h;
+    let sp = sprites.get(key);
+    if (sp) return sp;
+    const w = it.wide ? R * 2.7 : R * 2, h = it.wide ? R * 1.75 : R * 2, pad = 16;
+    const c = document.createElement('canvas');
+    c.width = Math.ceil((w + pad * 2) * DPR); c.height = Math.ceil((h + pad * 2) * DPR);
+    const g = c.getContext('2d');
+    g.setTransform(DPR, 0, 0, DPR, (w / 2 + pad) * DPR, (h / 2 + pad) * DPR);
+    paintTile(g, it, w, h);
+    sp = { c, w: w + pad * 2, h: h + pad * 2 };
+    sprites.set(key, sp);
+    return sp;
+  }
   function tile(it, alpha = 1) {
+    const sp = sprite(it);
     ctx.globalAlpha = alpha;
-    const w = it.wide ? R * 2.7 : R * 2, h = it.wide ? R * 1.75 : R * 2;
+    ctx.drawImage(sp.c, -sp.w / 2, -sp.h / 2, sp.w, sp.h);
+    ctx.globalAlpha = 1;
+  }
+  function paintTile(ctx, it, w, h) {
     ctx.fillStyle = col.surface; ctx.strokeStyle = col.line; ctx.lineWidth = 2;
     ctx.shadowColor = 'rgba(0,0,0,.18)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
     ctx.beginPath();
@@ -295,12 +317,11 @@ function startSlice(mode) {
     ctx.stroke();
     if (it.pow) {
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `${Math.round(R * 1.1)}px system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-      ctx.fillText(POWERUPS[it.pow].icon, 0, R * 0.06); ctx.globalAlpha = 1; return;
+      ctx.fillText(POWERUPS[it.pow].icon, 0, R * 0.06); return;
     }
     ctx.fillStyle = col.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = `${Math.round(it.wide ? R * 0.95 : R * 1.15)}px ${kai}`;
     ctx.fillText(it.w.h, 0, R * 0.04);
-    ctx.globalAlpha = 1;
   }
   function draw() {
     ctx.save();
@@ -327,7 +348,7 @@ function startSlice(mode) {
     }
     for (const f of floats) {
       ctx.globalAlpha = Math.max(0, Math.min(1, f.life)); ctx.fillStyle = f.c; ctx.textAlign = 'center';
-      ctx.font = `700 ${f.small ? 17 : 24}px ${cssVar('--font') || 'sans-serif'}`;
+      ctx.font = `700 ${f.small ? 17 : 24}px ${uiFont}`;
       ctx.fillText(f.text, Math.min(W - 60, Math.max(60, f.x)), f.y);
     }
     ctx.globalAlpha = 1;
@@ -335,7 +356,9 @@ function startSlice(mode) {
   }
 
   // ---- loop ----
-  let prevT = performance.now(), raf = 0;
+  let prevT = performance.now(), raf = 0, drawMs = 0, fpsN = 0, fpsT = performance.now();
+  const showFps = /[?&]fps\b/.test(location.search); // open the app with ?fps to see the frame rate
+  const fpsEl = document.createElement('div'); fpsEl.className = 'sl-fps'; if (showFps) wrap.appendChild(fpsEl);
   function step(now) {
     if (!cv.isConnected) return stop();
     const rdt = Math.min(0.05, (now - prevT) / 1000); prevT = now;
@@ -361,7 +384,8 @@ function startSlice(mode) {
     for (const f of floats) { f.y -= 40 * dt; f.life -= dt; }
     floats = floats.filter(f => f.life > 0);
     shake = Math.max(0, shake - dt);
-    draw();
+    const t0 = performance.now(); draw(); drawMs = drawMs * 0.95 + (performance.now() - t0) * 0.05;
+    if (showFps) { fpsN++; if (now - fpsT > 1000) { fpsEl.textContent = `${Math.round(fpsN * 1000 / (now - fpsT))} fps · draw ${drawMs.toFixed(1)} ms`; fpsN = 0; fpsT = now; } }
     raf = requestAnimationFrame(step);
   }
   function stop() { cancelAnimationFrame(raf); removeEventListener('resize', fit); document.body.classList.remove('gaming'); }
@@ -400,5 +424,5 @@ function startSlice(mode) {
 
   newTarget();
   raf = requestAnimationFrame(step);
-  window.__slice = { get state() { return { score, lives, combo, right, target: target && target.h, kind, items: items.filter(i => i.delay <= 0).map(i => ({ h: i.w ? i.w.h : null, pow: i.pow || null, x: i.x, y: i.y })), over, slowT, doubleT }; }, spawnPow(type) { launch(null, 0, 1, 3, type); } }; // test hook
+  window.__slice = { get state() { return { score, lives, combo, right, target: target && target.h, kind, items: items.filter(i => i.delay <= 0).map(i => ({ h: i.w ? i.w.h : null, pow: i.pow || null, x: i.x, y: i.y })), over, slowT, doubleT, drawMs }; }, spawnPow(type) { launch(null, 0, 1, 3, type); } }; // test hook
 }
