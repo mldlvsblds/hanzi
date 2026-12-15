@@ -323,6 +323,57 @@
       "q": [["\"I'm going to school tomorrow.\"", "我明天去学校。", "我去学校明天。", "我去明天学校。"]]
     },
     {
+      "id": "clock", "lesson": "11", "key": "点", "scene": "clock",
+      "title": "Telling the time: 几点？", "hook": "三点 · 两点十分 · 七点半",
+      "pattern": [["(上午 / 下午…)", "x"], ["Number + 点", "k"], ["Number + 分 / 半", "o"]],
+      "idea": "点 = o'clock, 分 = minutes, 半 = half past. Big to small again: part of the day → hour → minutes: 下午三点半 = 3:30 pm. For 2 o'clock say 两点, not 二点. Minutes 1–9 get a 零: 八点零五分.",
+      "tip": "❌ 二点 → ✅ 两点. And 半 comes after 点: ❌ 半七点 → ✅ 七点半.",
+      "ex": [
+        ["现在 三 *点 。", "Xiànzài sān diǎn.", "It's three o'clock.", ["点", "分", "号"]],
+        ["现在 两 点 十 *分 。", "Xiànzài liǎng diǎn shí fēn.", "It's 2:10.", ["分", "点", "岁"]],
+        ["我 七 点 *半 吃 饭 。|七 点 半 我 吃 饭 。", "Wǒ qī diǎn bàn chī fàn.", "I eat at half past seven.", ["半", "分", "号"]],
+        ["现在 *两 点 。", "Xiànzài liǎng diǎn.", "It's two o'clock.", ["两", "二", "几"]],
+        ["我 晚上 十 点 *睡觉 。|晚上 十 点 我 睡觉 。", "Wǒ wǎnshang shí diǎn shuìjiào.", "I go to bed at 10 pm.", ["睡觉", "吃饭", "回家"]],
+        ["现在 *几 点 ？", "Xiànzài jǐ diǎn?", "What time is it now?", ["几", "什么", "多少"]]
+      ],
+      "wrong": [["现在 二 点 。", "现在 两 点 。"], ["现在 半 七 点 。", "现在 七 点 半 。"], ["现在 十 分 三 点 。", "现在 三 点 十 分 。"]],
+      "q": [["2:00 is…", "两点", "二点", "两分"], ["7:30 is…", "七点半", "半七点", "七半点"], ["8:05 is…", "八点零五分", "八点五", "五分八点"]]
+    },
+    {
+      "id": "weather", "lesson": "12", "key": "天气", "scene": "weather",
+      "title": "Weather: 天气怎么样？", "hook": "今天很冷 · 明天会下雨 · 二十度",
+      "pattern": [["Time", "s"], ["(天气)", "x"], ["很 / 太…了", "k"], ["冷 · 热 · 下雨…", "o"]],
+      "idea": "Ask with 天气怎么样？ Answer with an adjective — no 是: 今天很冷。 Rain and snow are verbs: 下雨, 下雪 (\"rain falls\"); for tomorrow add 会: 明天会下雨. Temperature is number + 度; below zero: 零下五度.",
+      "tip": "❌ 今天是冷 → ✅ 今天很冷. ❌ 五度零下 → ✅ 零下五度.",
+      "ex": [
+        ["明天 天气 *怎么样 ？", "Míngtiān tiānqì zěnmeyàng?", "What will the weather be like tomorrow?", ["怎么样", "什么", "几"]],
+        ["今天 *很 冷 。", "Jīntiān hěn lěng.", "It's cold today.", ["很", "是", "有"]],
+        ["明天 会 *下雨 。", "Míngtiān huì xià yǔ.", "It will rain tomorrow.", ["下雨", "雨", "天气"]],
+        ["北京 今天 二十五 *度 。", "Běijīng jīntiān èrshíwǔ dù.", "It's 25 degrees in Beijing today.", ["度", "点", "号"]],
+        ["今天 不 冷 *也 不 热 。", "Jīntiān bù lěng yě bú rè.", "Today it's neither cold nor hot.", ["也", "很", "太"]],
+        ["今天 零下 五 度 ， *太 冷 了 ！", "Jīntiān língxià wǔ dù, tài lěng le!", "It's minus five today — so cold!", ["太", "很", "是"]]
+      ],
+      "wrong": [["今天 是 冷 。", "今天 很 冷 。"], ["今天 五 度 零下 。", "今天 零下 五 度 。"], ["明天 天气 什么 ？", "明天 天气 怎么样 ？"]],
+      "q": [["\"How's the weather tomorrow?\"", "明天天气怎么样？", "明天天气什么？", "明天怎么样天气？"], ["−5° is…", "零下五度", "五度零下", "零五度"], ["\"It's hot today.\"", "今天很热。", "今天是热。", "今天热很。"]]
+    },
+    {
+      "id": "feel", "lesson": "12", "key": "累", "scene": "feel",
+      "title": "How do you feel? 我很累", "hook": "我很高兴 · 我有点儿累 · 你身体怎么样？",
+      "pattern": [["Person", "s"], ["很 / 有点儿 / 非常", "k"], ["Feeling", "o"]],
+      "idea": "Feelings are adjectives, so no 是: 我很累。 Make it stronger or softer: 有点儿 (a bit — only for things you don't like), 很, 非常 (very), 太…了 (so…!). Ask: 你怎么样？ or about health: 你身体怎么样？ \"I'm hungry\" is usually 我饿了 (了 = it has become so).",
+      "tip": "❌ 我是累 → ✅ 我很累. ❌ 我很有点儿累 → ✅ 我有点儿累. 有点儿 sounds odd with good things: say 我很高兴, not 我有点儿高兴.",
+      "ex": [
+        ["我 今天 *很 高兴 。", "Wǒ jīntiān hěn gāoxìng.", "I'm very happy today.", ["很", "是", "有"]],
+        ["我 有点儿 *累 。", "Wǒ yǒudiǎnr lèi.", "I'm a bit tired.", ["累", "漂亮", "好"]],
+        ["你 身体 *怎么样 ？", "Nǐ shēntǐ zěnmeyàng?", "How's your health?", ["怎么样", "什么", "几"]],
+        ["他 非常 *忙 。", "Tā fēicháng máng.", "He is very busy.", ["忙", "是", "在"]],
+        ["我 *饿 了 ， 我们 吃 饭 吧 。", "Wǒ è le, wǒmen chī fàn ba.", "I'm hungry, let's eat.", ["饿", "渴", "累"]],
+        ["她 *生病 了 。", "Tā shēngbìng le.", "She is sick.", ["生病", "高兴", "忙"]]
+      ],
+      "wrong": [["我 是 累 。", "我 很 累 。"], ["我 很 有点儿 累 。", "我 有点儿 累 。"], ["他 忙 非常 。", "他 非常 忙 。"]],
+      "q": [["\"I'm a bit tired.\"", "我有点儿累。", "我是有点儿累。", "我累有点儿。"], ["\"I'm hungry, let's eat.\"", "我饿了，我们吃饭吧。", "我是饿，我们吃饭吧。", "我渴了，我们吃饭吧。"], ["\"How's your health?\"", "你身体怎么样？", "你身体什么？", "你怎么样身体？"]]
+    },
+    {
       "id": "tai", "lesson": "12", "key": "太",
       "title": "太…了: too / so…!", "hook": "太好了！",
       "pattern": [["太", "k"], ["Adjective", "s"], ["了", "x"]],

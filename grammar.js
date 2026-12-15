@@ -27,7 +27,17 @@ function pyMap() {
   const words = new Map(), count = {};
   const addChars = (h, p) => { const c = hanChars(h), sy = sylls(p); if (c.length === sy.length) c.forEach((ch, i) => { const m = (count[ch] = count[ch] || {}); const v = sy[i].toLowerCase(); m[v] = (m[v] || 0) + 1; }); };
   for (const w of state.words) if (hanChars(w.h).join('') === w.h) { if (!words.has(w.h)) words.set(w.h, w.p); addChars(w.h, w.p); }
-  for (const u of GRAM || []) for (const e of u.ex) addChars(gPlain(e[0]), e[1]);
+  // grammar examples teach readings too — whole words (有点儿 → yǒudiǎnr) and single characters
+  for (const u of GRAM || []) for (const e of u.ex) {
+    const c = hanChars(gPlain(e[0])), sy = sylls(e[1]), a = c.length === sy.length ? sy : alignErhua(c, sy);
+    if (!a) continue;
+    c.forEach((ch, i) => { if (a[i] && a[i] !== 'r') { const m = (count[ch] = count[ch] || {}); const v = a[i].toLowerCase(); m[v] = (m[v] || 0) + 1; } });
+    let k = 0;
+    for (const t of gWords(gToks(e[0]))) { const n = hanChars(t).length; if (n > 1 && !words.has(t)) words.set(t, a.slice(k, k + n).join('').toLowerCase()); k += n; }
+  }
+  // words used by the interactive scenes (e.g. 渴, which only shows up in answer options)
+  if (typeof MOODS !== 'undefined') for (const m of Object.values(MOODS)) { if (!words.has(m.hz)) words.set(m.hz, m.py); addChars(m.hz, m.py); }
+  if (typeof LEVELS !== 'undefined') for (const l of Object.values(LEVELS)) if (!words.has(l.hz)) words.set(l.hz, l.py);
   const chars = {};
   for (const [c, m] of Object.entries(count)) chars[c] = Object.entries(m).sort((a, b) => b[1] - a[1])[0][0];
   return (PYMAP = { words, chars });
@@ -130,6 +140,7 @@ function gUnit(u) {
   </div>
   <div class="pattern" aria-label="Pattern">${u.pattern.map(([t, c]) => `<span class="pblock p-${c}">${esc(t)}</span>`).join('<span class="pplus">+</span>')}</div>
   <p class="gidea">${esc(u.idea)}</p>
+  ${u.scene && typeof SCENES !== 'undefined' && SCENES[u.scene] ? '<section class="scene" id="scene" aria-label="Try it"><h3>🎮 Try it</h3><div id="sceneBody"></div></section>' : ''}
   <h3>Examples <span class="muted small">· tap to listen</span></h3>
   <ul class="gex">${u.ex.map(e => `
     <li data-say="${esc(gPlain(e[0]))}" tabindex="0">
@@ -138,6 +149,7 @@ function gUnit(u) {
     </li>`).join('')}</ul>
   <div class="gtip"><b>⚠️ Watch out</b><p>${esc(u.tip)}</p></div>
   <a class="btn primary wide big" href="#/grammar/${u.id}/practice">Practice ▶</a>`;
+  const sc = $('#sceneBody'); if (sc) SCENES[u.scene](sc);
 }
 
 function gExercises(units, n) {
