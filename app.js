@@ -71,8 +71,10 @@ const toneHtml = s => toneOn() ? pySyllables(s).map(([t, n]) => n ? `<span class
 let zhVoice = null;
 function loadVoices() { try { const vs = speechSynthesis.getVoices(); zhVoice = vs.find(v => /zh[-_]CN/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang)) || null; } catch (e) { } }
 if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+// speechSynthesis.cancel() is a slow round trip on iOS, so only call it when something is speaking.
+const ttsBusy = () => { try { return speechSynthesis.speaking || speechSynthesis.pending; } catch (e) { return false; } };
 function ttsSpeak(text) {
-  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'zh-CN'; if (zhVoice) u.voice = zhVoice; u.rate = 0.8; speechSynthesis.speak(u); } catch (e) { }
+  try { if (ttsBusy()) speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'zh-CN'; if (zhVoice) u.voice = zhVoice; u.rate = 0.8; speechSynthesis.speak(u); } catch (e) { }
 }
 // Recorded audio (audio/<fnv-hash>.m4a, made by tools/make_audio.py) is preferred;
 // the device voice is only used for texts without a recording (e.g. your own words).
@@ -83,13 +85,13 @@ const player = typeof Audio !== 'undefined' ? new Audio() : null; // one element
 let speakSeq = 0; // only the newest request may fall back to the device voice
 function stopSpeech() {
   speakSeq++;
-  try { speechSynthesis.cancel(); } catch (e) { }
+  try { if (ttsBusy()) speechSynthesis.cancel(); } catch (e) { }
   if (player) player.pause();
 }
 function speak(text) {
   text = String(text).trim();
   const k = fnv(text), my = ++speakSeq;
-  try { speechSynthesis.cancel(); } catch (e) { }
+  try { if (ttsBusy()) speechSynthesis.cancel(); } catch (e) { }
   if (player && audioIndex && audioIndex.has(k)) {
     player.pause(); player.src = 'audio/' + k + '.m4a';
     // An interrupted play() rejects too (AbortError) — that must not read the OLD word aloud.

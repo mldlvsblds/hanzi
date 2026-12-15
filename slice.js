@@ -142,6 +142,33 @@ function startSlice(mode) {
   // Each tile (with its shadow and calligraphy) is drawn once into a small image and reused every frame.
   // Shadows and big text are slow in iPhone Safari, so redrawing them 120×/s made the game lag.
   const sprites = new Map();
+  // Game sound: recordings are decoded ahead of time and played through Web Audio.
+  // Swapping an <audio> element's file on every slice made iOS stutter.
+  const sfx = (() => {
+    let ac = null; const bufs = new Map(), loading = new Map(), queue = [];
+    const has = h => typeof audioIndex !== 'undefined' && audioIndex && audioIndex.has(fnv(h));
+    const load = h => {
+      if (!ac || bufs.has(h) || loading.has(h) || !has(h)) return loading.get(h);
+      const pr = fetch('audio/' + fnv(h) + '.m4a').then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no)))
+        .then(buf => { bufs.set(h, buf); }).catch(() => { }).finally(() => loading.delete(h));
+      loading.set(h, pr); return pr;
+    };
+    const pump = () => { const h = queue.shift(); if (h === undefined || !ac) return; Promise.resolve(load(h)).then(() => setTimeout(pump, 30)); };
+    return {
+      unlock() { // must run inside a touch
+        if (!ac) { try { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { }
+          ac = new (window.AudioContext || window.webkitAudioContext)(); queue.push(...pool.map(w => w.h)); pump(); } catch (e) { ac = null; } }
+        if (ac && ac.state === 'suspended') ac.resume().catch(() => { });
+      },
+      prep(h) { if (ac) { load(h); const i = queue.indexOf(h); if (i > 0) { queue.splice(i, 1); queue.unshift(h); } } },
+      play(h) {
+        const buf = ac && bufs.get(h);
+        if (!buf) return speak(h);
+        try { stopSpeech(); const src = ac.createBufferSource(); src.buffer = buf; src.connect(ac.destination); src.start(); } catch (e) { speak(h); }
+      },
+      close() { queue.length = 0; if (ac) { ac.close().catch(() => { }); ac = null; } }
+    };
+  })();
   const fit = () => {
     const top = $('header.top').getBoundingClientRect().bottom, navTop = $('.nav').getBoundingClientRect().top;
     W = wrap.clientWidth; H = Math.max(300, navTop - top);
@@ -168,6 +195,7 @@ function startSlice(mode) {
   hearts();
 
   function newTarget() {
+    mark('target');
     const prev = target;
     const flying = new Set(items.filter(i => i.alive && i.w).map(i => i.w.h)); // never pick a word that is already falling
     const fresh = pool.filter(w => w !== prev && !flying.has(w.h));
@@ -178,7 +206,8 @@ function startSlice(mode) {
       : kind === 'pinyin' ? `<span class="sl-lab">Slice</span><b class="sl-py">${toneHtml(target.p)}</b>`
         : `<span class="sl-lab">Slice what you hear</span><button class="sl-say" id="slSay" aria-label="Play again">🔊</button>`;
     p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop');
-    if (kind === 'listen') { speak(target.h); $('#slSay').onclick = () => speak(target.h); }
+    sfx.prep(target.h);
+    if (kind === 'listen') { sfx.play(target.h); $('#slSay').onclick = () => sfx.play(target.h); }
     sinceTarget = 99; // the next wave always carries the target
   }
 
@@ -206,6 +235,7 @@ function startSlice(mode) {
     items.push({ w, pow, x, y: H + R * 1.2, vx, vy, rot: (Math.random() - .5) * .25, vr: (Math.random() - .5) * .5, wide: !!w && hanChars(w.h).length > 1, delay, alive: true });
   }
   function wave() {
+    mark('wave');
     const n = Math.min(4, 2 + (level() >= 3 ? 1 : 0) + (Math.random() < 0.25 ? 1 : 0));
     const targetUp = items.some(it => it.alive && it.w && it.w.h === target.h);
     const words = similar(n);
@@ -225,10 +255,11 @@ function startSlice(mode) {
   }
 
   function slice(it, ang) {
+    mark('slice');
     it.alive = false;
     if (it.pow) return powerUp(it, ang);
     const nx = -Math.sin(ang), ny = Math.cos(ang);
-    [1, -1].forEach(side => pieces.push({ ...it, side, ang, vx: it.vx + nx * 140 * side, vy: Math.min(it.vy, 0) * 0.3 + ny * 140 * side, life: 1 }));
+    halves(it, ang, nx, ny);
     const ok = matches(it.w);
     for (let i = 0; i < 14; i++) { const a = Math.random() * Math.PI * 2, s = 80 + Math.random() * 220; sparks.push({ x: it.x, y: it.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, c: ok ? col.good : col.bad }); }
     if (ok) {
@@ -237,7 +268,7 @@ function startSlice(mode) {
       score += pts; $('#slScore').textContent = score;
       floats.push({ x: it.x, y: it.y - R, text: `+${pts}${combo >= 3 ? `  ×${1 + Math.floor(combo / 3)}` : ''}`, c: col.good, life: 1 });
       floats.push({ x: it.x, y: it.y + R * 1.1, text: `${it.w.h} ${it.w.p}`, c: col.ink, life: 1, small: true });
-      speak(it.w.h);
+      sfx.play(it.w.h);
       newTarget();
     } else {
       combo = 0; lives--; hearts(); shake = 0.35;
@@ -247,9 +278,20 @@ function startSlice(mode) {
       if (lives <= 0) end();
     }
   }
+  // The two halves of a sliced tile are drawn once, when it is cut.
+  function halves(it, ang, nx, ny) {
+    const sp = sprite(it), S = Math.ceil(Math.hypot(sp.w, sp.h)), a = ang - it.rot;
+    [1, -1].forEach(side => {
+      const c = document.createElement('canvas'); c.width = c.height = Math.ceil(S * DPR);
+      const g = c.getContext('2d'); g.setTransform(DPR, 0, 0, DPR, S / 2 * DPR, S / 2 * DPR);
+      g.rotate(a); g.beginPath(); g.rect(-S, side > 0 ? 0 : -S, S * 2, S); g.clip(); g.rotate(-a);
+      g.drawImage(sp.c, -sp.w / 2, -sp.h / 2, sp.w, sp.h);
+      pieces.push({ img: c, S, x: it.x, y: it.y, rot: it.rot, vr: it.vr, vx: it.vx + nx * 140 * side, vy: Math.min(it.vy, 0) * 0.3 + ny * 140 * side, life: 1 });
+    });
+  }
   function powerUp(it, ang) {
     const nx = -Math.sin(ang), ny = Math.cos(ang);
-    [1, -1].forEach(side => pieces.push({ ...it, side, ang, vx: it.vx + nx * 140 * side, vy: Math.min(it.vy, 0) * 0.3 + ny * 140 * side, life: 1 }));
+    halves(it, ang, nx, ny);
     for (let i = 0; i < 22; i++) { const a = Math.random() * Math.PI * 2, sp = 100 + Math.random() * 260; sparks.push({ x: it.x, y: it.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1.2, c: '#f5b301' }); }
     if (it.pow === 'heart') { lives = Math.min(MAX_LIVES, lives + 1); hearts(); $('#slHearts').classList.remove('gain'); void $('#slHearts').offsetWidth; $('#slHearts').classList.add('gain'); }
     if (it.pow === 'double') doubleT = 8;
@@ -268,7 +310,7 @@ function startSlice(mode) {
   // ---- input ----
   const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() }; };
   let down = false;
-  cv.onpointerdown = e => { if (over) return; down = true; last = pos(e); trail = [last]; try { cv.setPointerCapture(e.pointerId); } catch (_) { } };
+  cv.onpointerdown = e => { sfx.unlock(); if (over) return; down = true; last = pos(e); trail = [last]; try { cv.setPointerCapture(e.pointerId); } catch (_) { } };
   cv.onpointermove = e => {
     if (!down || over) return;
     const p = pos(e), dx = p.x - last.x, dy = p.y - last.y;
@@ -323,6 +365,14 @@ function startSlice(mode) {
     ctx.font = `${Math.round(it.wide ? R * 0.95 : R * 1.15)}px ${kai}`;
     ctx.fillText(it.w.h, 0, R * 0.04);
   }
+  function textImg(text, color, size) {
+    const c = document.createElement('canvas'), g = c.getContext('2d'), font = `700 ${size}px ${uiFont}`;
+    g.font = font; const w = Math.ceil(g.measureText(text).width) + 8, h = Math.ceil(size * 1.5);
+    c.width = Math.ceil(w * DPR); c.height = Math.ceil(h * DPR);
+    g.setTransform(DPR, 0, 0, DPR, 0, 0); g.font = font; g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    g.fillText(text, w / 2, h * 0.7);
+    return { c, w, h };
+  }
   function draw() {
     ctx.save();
     ctx.clearRect(0, 0, W, H);
@@ -330,11 +380,10 @@ function startSlice(mode) {
     if (shake > 0) ctx.translate((Math.random() - .5) * 14 * shake, (Math.random() - .5) * 14 * shake);
     for (const it of items) if (it.alive && it.delay <= 0) { ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(it.rot); tile(it); ctx.restore(); }
     for (const p of pieces) {
-      ctx.save(); ctx.translate(p.x, p.y);
-      ctx.rotate(p.ang); ctx.beginPath(); ctx.rect(-R * 3, p.side > 0 ? 0 : -R * 3, R * 6, R * 3); ctx.clip(); ctx.rotate(-p.ang);
-      ctx.rotate(p.rot); tile(p, Math.max(0, p.life)); ctx.restore();
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.globalAlpha = Math.max(0, p.life); ctx.drawImage(p.img, -p.S / 2, -p.S / 2, p.S, p.S); ctx.globalAlpha = 1; ctx.restore();
     }
-    for (const s of sparks) { ctx.globalAlpha = Math.max(0, s.life); ctx.fillStyle = s.c; ctx.beginPath(); ctx.arc(s.x, s.y, 3.5, 0, Math.PI * 2); ctx.fill(); }
+    for (const s of sparks) { ctx.globalAlpha = Math.max(0, s.life); ctx.fillStyle = s.c; ctx.fillRect(s.x - 3, s.y - 3, 6, 6); }
     ctx.globalAlpha = 1;
     const now = performance.now();
     trail = trail.filter(p => now - p.t < 140);
@@ -347,21 +396,24 @@ function startSlice(mode) {
       ctx.globalAlpha = 1;
     }
     for (const f of floats) {
-      ctx.globalAlpha = Math.max(0, Math.min(1, f.life)); ctx.fillStyle = f.c; ctx.textAlign = 'center';
-      ctx.font = `700 ${f.small ? 17 : 24}px ${uiFont}`;
-      ctx.fillText(f.text, Math.min(W - 60, Math.max(60, f.x)), f.y);
+      if (!f.img) f.img = textImg(f.text, f.c, f.small ? 17 : 24);
+      const im = f.img, x = Math.min(W - im.w / 2 - 6, Math.max(im.w / 2 + 6, f.x));
+      ctx.globalAlpha = Math.max(0, Math.min(1, f.life));
+      ctx.drawImage(im.c, x - im.w / 2, f.y - im.h * 0.7, im.w, im.h);
     }
     ctx.globalAlpha = 1;
     ctx.restore();
   }
 
   // ---- loop ----
-  let prevT = performance.now(), raf = 0, drawMs = 0, fpsN = 0, fpsT = performance.now();
+  let prevT = performance.now(), raf = 0, drawMs = 0, fpsN = 0, fpsT = performance.now(), worst = 0, worstEv = '', lastEv = '';
+  const mark = ev => { lastEv = ev; };
   const showFps = /[?&]fps\b/.test(location.search); // open the app with ?fps to see the frame rate
   const fpsEl = document.createElement('div'); fpsEl.className = 'sl-fps'; if (showFps) wrap.appendChild(fpsEl);
   function step(now) {
     if (!cv.isConnected) return stop();
-    const rdt = Math.min(0.05, (now - prevT) / 1000); prevT = now;
+    const gap = now - prevT; if (gap > worst && now - fpsT > 50) { worst = gap; worstEv = lastEv; } lastEv = '';
+    const rdt = Math.min(0.05, gap / 1000); prevT = now;
     const dt = slowT > 0 ? rdt * 0.45 : rdt; // ❄️ slows the world, not the effects' timers
     if (!over) {
       const hadFx = slowT > 0 || doubleT > 0, sec = Math.ceil(slowT) + Math.ceil(doubleT);
@@ -385,10 +437,10 @@ function startSlice(mode) {
     floats = floats.filter(f => f.life > 0);
     shake = Math.max(0, shake - dt);
     const t0 = performance.now(); draw(); drawMs = drawMs * 0.95 + (performance.now() - t0) * 0.05;
-    if (showFps) { fpsN++; if (now - fpsT > 1000) { fpsEl.textContent = `${Math.round(fpsN * 1000 / (now - fpsT))} fps · draw ${drawMs.toFixed(1)} ms`; fpsN = 0; fpsT = now; } }
+    if (showFps) { fpsN++; if (now - fpsT > 1000) { fpsEl.textContent = `${Math.round(fpsN * 1000 / (now - fpsT))} fps · worst ${Math.round(worst)} ms${worstEv ? ' (' + worstEv + ')' : ''} · draw ${drawMs.toFixed(1)} ms`; fpsN = 0; fpsT = now; worst = 0; worstEv = ''; } }
     raf = requestAnimationFrame(step);
   }
-  function stop() { cancelAnimationFrame(raf); removeEventListener('resize', fit); document.body.classList.remove('gaming'); }
+  function stop() { sfx.close(); cancelAnimationFrame(raf); removeEventListener('resize', fit); document.body.classList.remove('gaming'); }
 
   function end() {
     over = true; down = false;
