@@ -360,3 +360,88 @@ SCENES.feel = el => {
   bindSay(out);
   update();
 };
+
+// ---------- 👥 about how many: 几 · 十几 · 二十多 ----------
+const CROWD_KINDS = {
+  people: { mw: ['个', 'gè'], noun: ['人', 'rén'], subj: ['这儿有', 'zhèr yǒu'], en: n => `${n} ${n === 1 ? 'person' : 'people'}`, enAbout: s => `${s} people`, max: 59 }
+};
+// n → { exact:[hz,py], about:[hz,py] | null, aboutEn }
+function crowdNum(n) {
+  const ex = n === 2 ? ['两', 'liǎng'] : zhNum(n);
+  if (n < 10) return { exact: ex, about: null };
+  if (n % 10 === 0) return { exact: ex, about: null };
+  if (n < 20) return { exact: ex, about: ['十几', 'shí jǐ'], aboutEn: '11–19, ten-something' };
+  const t = Math.floor(n / 10) * 10, z = zhNum(t);
+  return { exact: ex, about: [z[0] + '多', z[1] + ' duō'], aboutEn: `${t}-something` };
+}
+function crowdSay(kind, num) { // num = [hz, py] of the number part
+  const k = CROWD_KINDS[kind];
+  const one = num[0] === '一'; // 一 before a 4th tone (个 岁 块) → yí
+  const parts = [k.subj, [num[0] + k.mw[0] + (k.noun ? k.noun[0] : ''), (one ? 'yí' : num[1]) + ' ' + k.mw[1] + (k.noun ? ' ' + k.noun[1] : '')]];
+  return sceneSent(parts);
+}
+function crowdAsk(kind, n) {
+  return n < 10 ? [sceneSent([['这儿有', 'zhèr yǒu'], ['几个人', 'jǐ gè rén']], '？'), 'How many people are here? (几 = you expect a small number)']
+    : [sceneSent([['这儿有', 'zhèr yǒu'], ['多少人', 'duōshao rén']], '？'), 'How many people are here? (多少 = any number)'];
+}
+SCENES.crowd = el => {
+  const kind = 'people'; let n = 23, mode = 'explore', streak = 0;
+  const FOLK = ['🧑', '👩', '👨', '👧', '👦', '🧓', '👵', '👴', '👱', '🧔', '👩‍🦰', '🧑‍🎓'];
+  const spots = Array.from({ length: 60 }, (_, i) => ({ x: 4 + ((i * 37) % 60) / 60 * 88 + Math.random() * 3, y: 6 + Math.floor(i / 6) / 10 * 80 + Math.random() * 6, f: FOLK[(i * 7 + (Math.random() * 3 | 0)) % FOLK.length] }));
+  const order = shuffle(spots.map((_, i) => i)); // who appears first: spread over the whole square
+  spots.forEach((sp, i) => { sp.o = order[i]; });
+  el.innerHTML = `
+    ${sceneTabs('crMode', [['explore', 'Explore'], ['quiz', 'About how many?']])}
+    <div class="cr" id="cr"></div>
+    <label class="wx-slider" id="crCtl"><b>1</b><input type="range" min="1" max="59" step="1" id="crR" aria-label="How many"><b>59</b></label>
+    <div id="crOut" class="sc-out"></div>`;
+  const cr = el.querySelector('#cr'), R = el.querySelector('#crR'), out = el.querySelector('#crOut');
+  function paint(showNum = true) {
+    {
+      if (!cr.querySelector('.cr-p')) cr.innerHTML = spots.map((s, i) => `<span class="cr-p" style="left:${s.x}%;top:${s.y}%;z-index:${Math.round(s.y)};animation-delay:${-(i % 7) * 0.3}s">${s.f}</span>`).join('') + '<span class="cr-n" id="crN"></span>';
+      cr.querySelectorAll('.cr-p').forEach((p, i) => p.classList.toggle('on', spots[i].o < n));
+    }
+    el.querySelector('#crN').textContent = showNum ? n + ' people' : '?';
+    R.value = n;
+  }
+  function readout() {
+    if (mode !== 'explore') return;
+    const c = crowdNum(n), k = CROWD_KINDS[kind], [q, qEn] = crowdAsk(kind, n);
+    const exact = crowdSay(kind, c.exact);
+    let html = `<div class="sc-dlg"><span class="sc-who">A</span>${sayCard(q, qEn)}</div>`;
+    if (c.about) {
+      const about = crowdSay(kind, c.about);
+      html += `<div class="sc-dlg"><span class="sc-who b">B</span>${sayCard(about, `About: ${k.enAbout(c.aboutEn)}`)}</div>
+        <p class="sc-note">Exactly: ${esc(exact.hz)} · ${esc(c.about[0])} ${n < 20 ? '= 11–19 (ten-something)' : `= ${Math.floor(n / 10) * 10}–${Math.floor(n / 10) * 10 + 9}, a bit more than ${Math.floor(n / 10) * 10}`}. 多 / 几 go <b>before</b> ${esc(k.mw[0])}.</p>`;
+    } else {
+      html += `<div class="sc-dlg"><span class="sc-who b">B</span>${sayCard(exact, k.en(n))}</div>
+        <p class="sc-note">${n < 10 ? 'Under 10 you just say the number. ' : 'A round number — no 多 needed. '}${n === 2 ? '2 + measure word is <b>两</b>, not 二. ' : ''}Try 11–19 or 21–29 to see 十几 / 二十多.</p>`;
+    }
+    out.innerHTML = html;
+  }
+  const update = (showNum = true) => { paint(showNum); readout(); };
+  function newQuiz() {
+    do { n = 11 + Math.floor(Math.random() * 48); } while (n % 10 === 0);
+    paint(false); // estimate from the picture, no counting
+    const t = Math.floor(n / 10) * 10, mk = m => crowdSay(kind, crowdNum(m).about || crowdNum(m).exact);
+    const right = mk(n);
+    const z = n < 20 ? ['十', 'shí', '几', 'jǐ'] : [zhNum(t)[0], zhNum(t)[1], '多', 'duō'];
+    const wrongOrder = sceneSent([['这儿有', 'zhèr yǒu'], [z[0] + '个' + z[2] + '人', z[1] + ' gè ' + z[3] + ' rén']]); // the classic mistake: 几/多 after 个
+    const wrongs = [n < 20 ? mk(t + 13) : mk(t - 7), mk(t + 14 > 59 ? t - 14 : t + 14), wrongOrder];
+    const { opts, right: ri } = mixOpts(right, shuffle(wrongs));
+    out.innerHTML = `<p class="sc-ask">No counting — roughly how many people?</p>${choiceHtml(opts)}<div class="row center">${streakHtml(streak)}</div>`;
+    delete out.dataset.answered;
+    bindChoices(out, opts, ri, ok => {
+      streak = ok ? streak + 1 : 0;
+      el.querySelector('#crN').textContent = n + ' people';
+      setTimeout(() => mode === 'quiz' && newQuiz(), ok ? 1400 : 2600);
+    });
+  }
+  R.oninput = () => { n = +R.value; update(); };
+  bindTabs(el, 'crMode', v => {
+    mode = v; streak = 0; el.querySelector('#crCtl').classList.toggle('hidden', v === 'quiz');
+    if (v === 'quiz') newQuiz(); else update();
+  });
+  bindSay(out);
+  update();
+};

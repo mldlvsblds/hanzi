@@ -506,7 +506,7 @@
       "q": [["\"Which one is the best?\"", "哪个最好？", "哪个好最？", "最哪个好？"]]
     },
     {
-      "id": "approx", "lesson": "h2-1", "key": "多",
+      "id": "approx", "lesson": "h2-1", "key": "多", "scene": "crowd",
       "title": "About…: 十几 · 二十多", "hook": "rough numbers",
       "pattern": [["Number", "s"], ["几 / 多", "k"], ["Measure word", "o"], ["Noun", "x"]],
       "idea": "十几 = ten-something (11–19). 几十 = a few dozen. Number + 多 = a bit more than: 二十多岁 = twenty-something. The measure word comes after: 十几个人, 三十多块.",
