@@ -174,12 +174,13 @@ function gExercises(units, n) {
   return out;
 }
 
-function gPractice(units, title, n = 8, unitId) {
-  const items = gExercises(units, n);
+// opts (used by mix.js): items() → exercises, back link, onAnswer(it, ok), history prefix, max. retries
+function gPractice(units, title, n = 8, unitId, opts = {}) {
+  const items = opts.items ? opts.items() : gExercises(units, n);
   const firstTry = items.length;
   let i = 0, right = 0, combo = 0, retries = 0;
   const token = {}; gPractice.token = token;
-  const back = unitId ? `#/grammar/${unitId}` : '#/grammar';
+  const back = opts.back || (unitId ? `#/grammar/${unitId}` : '#/grammar');
   const step = () => {
     if (gPractice.token !== token) return;
     if (i >= items.length) return done();
@@ -194,9 +195,9 @@ function gPractice(units, title, n = 8, unitId) {
       <div id="gfb" class="gfb" aria-live="polite"></div>`;
     bindPyToggle(view());
     renderEx(it, $('#gq'), (ok, answerHtml, sayText) => {
-      if (!isRetry) { if (ok) right++; }
+      if (!isRetry) { if (ok) right++; if (opts.onAnswer) opts.onAnswer(it, ok); }
       combo = ok ? combo + 1 : 0;
-      if (!ok && !it.retried && retries < 4) { items.push({ ...it, retried: true }); retries++; }
+      if (!ok && !it.retried && retries < (opts.retries || 4)) { items.push({ ...it, retried: true }); retries++; }
       if (!ok) try { navigator.vibrate && navigator.vibrate(40); } catch (e) { }
       if (sayText) speak(sayText);
       const fb = $('#gfb');
@@ -214,13 +215,13 @@ function gPractice(units, title, n = 8, unitId) {
     const stars = starsFor(pct);
     let improved = false;
     if (unitId) { if (gStars[unitId] == null || pct > gStars[unitId]) { gStars[unitId] = pct; improved = true; store.set('gStars', gStars); } }
-    const hist = store.get('history', []); hist.push({ t: Date.now(), title: 'Grammar: ' + title, pct }); store.set('history', hist.slice(-50));
+    const hist = store.get('history', []); hist.push({ t: Date.now(), title: (opts.hist || 'Grammar') + ': ' + title, pct }); store.set('history', hist.slice(-50));
     view().innerHTML = `<div class="done gdone">
       ${starHtml(stars, 'big pop')}
       <h1>${pct >= 90 ? '太棒了！Amazing!' : pct >= 70 ? '很好！Well done!' : '加油！Keep going!'}</h1>
       <p>${right} of ${firstTry} right on the first try${improved && unitId ? ' · new best!' : ''}</p>
-      <div class="row center"><button class="btn primary" id="gagain">Practice again</button><a class="btn" href="${back}">${unitId ? 'Back to lesson' : 'All grammar'}</a></div></div>`;
-    $('#gagain').onclick = () => gPractice(units, title, n, unitId);
+      <div class="row center"><button class="btn primary" id="gagain">Practice again</button><a class="btn" href="${back}">${opts.backLabel || (unitId ? 'Back to lesson' : 'All grammar')}</a></div></div>`;
+    $('#gagain').onclick = () => gPractice(units, title, n, unitId, opts);
   };
   if (!items.length) { view().innerHTML = '<p class="muted pad">No exercises here yet.</p>'; return; }
   step();
@@ -228,11 +229,12 @@ function gPractice(units, title, n = 8, unitId) {
 
 // Renders one exercise into el; calls finish(ok, answerHtml, textToSpeak) once answered.
 function renderEx(it, el, finish) {
-  const u = it.u;
+  const u = it.u || {};
   window.__gEx = it; // lets automated tests see the current exercise
   const tag = `<p class="eyebrow">${esc(u.title)}</p>`;
   let answered = false;
   const once = (...a) => { if (answered) return; answered = true; finish(...a); };
+  if (it.render) return it.render(el, once);
   const answerOf = e => `<div class="gzh">${zhHtml(e[0], false)}</div><div class="gpy">${toneHtml(e[1])}</div><div class="gen">${esc(e[2])}</div>`;
 
   if (it.type === 'choose') {
@@ -260,7 +262,7 @@ function renderEx(it, el, finish) {
   } else if (it.type === 'build') {
     const alts = gAlts(it.e[0]).map(gWords);
     const words = alts[0];
-    const extra = shuffle((u.choices || []).filter(c => !words.includes(c))).slice(0, words.length > 2 ? 1 : 0);
+    const extra = shuffle((u.choices || []).filter(c => !words.includes(c))).slice(0, it.extra != null ? it.extra : words.length > 2 ? 1 : 0);
     let bank = shuffle([...words, ...extra].map((t, idx) => ({ t, idx })));
     if (bank.map(x => x.t).join('') === words.join('') && bank.length > 1) bank = [...bank.slice(1), bank[0]];
     const ans = [];
@@ -269,11 +271,15 @@ function renderEx(it, el, finish) {
     const tilePy = new Map(wordPy(words, charPy(words.join(''), it.e[1])).map(([w, p]) => [w, decap(w, p)]));
     extra.forEach(x => tilePy.set(x, charPy(x).join(' ')));
     const tile = (x, attr) => `<button class="tile-w ${attr.cls || ''}" ${attr.data} ${attr.dis || ''}>${pyWord(x.t, tilePy.get(x.t) || '')}</button>`;
-    el.innerHTML = `${tag}<h2 class="gprompt">Build the sentence</h2>
-      <p class="gen big">“${esc(it.e[2])}”</p>
+    el.innerHTML = `${tag}<h2 class="gprompt">${it.listen ? 'Build what you hear' : 'Build the sentence'}</h2>
+      ${it.listen ? `${mixPlay(gPlain(it.e[0]))}<p class="center"><button class="link" id="gshow">Can't listen? Show the English</button></p>` : `<p class="gen big">“${esc(it.e[2])}”</p>`}
       <div class="gans" id="gans" aria-label="Your sentence"></div>
       <div class="gbank" id="gbank"></div>
       <button class="btn primary wide" id="gcheck" disabled>Check</button>`;
+    if (it.listen) {
+      speak(gPlain(it.e[0]));
+      $('#gshow', el).onclick = () => { $('#gshow', el).parentNode.outerHTML = `<p class="gen big">“${esc(it.e[2])}”</p>`; };
+    }
     const draw = () => {
       $('#gans', el).innerHTML = ans.length ? ans.map((x, k) => tile(x, { data: `data-a="${k}"` })).join('') : '<span class="muted small">Tap the words below in the right order</span>';
       $('#gbank', el).innerHTML = bank.map(x => tile(x, { cls: ans.includes(x) ? 'used' : '', data: `data-b="${x.idx}"`, dis: ans.includes(x) ? 'disabled' : '' })).join('');

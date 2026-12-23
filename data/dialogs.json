@@ -1,0 +1,30 @@
+{
+  "_help": "Mini dialogs for the Mix category. l: lesson. a: what A says [hanzi, pinyin, English]. b: the right reply. wrong: replies that do not fit [hanzi, pinyin]. After adding lines run: python3 tools/make_audio.py",
+  "dialogs": [
+    {"l": "2", "a": ["谢谢你！", "Xièxie nǐ!", "Thank you!"], "b": ["不客气！", "Bú kèqi!", "You're welcome!"], "wrong": [["对不起！", "Duìbuqǐ!"], ["你好！", "Nǐ hǎo!"]]},
+    {"l": "2", "a": ["对不起！", "Duìbuqǐ!", "Sorry!"], "b": ["没关系！", "Méi guānxi!", "That's OK!"], "wrong": [["谢谢！", "Xièxie!"], ["你好！", "Nǐ hǎo!"]]},
+    {"l": "3", "a": ["你叫什么名字？", "Nǐ jiào shénme míngzi?", "What's your name?"], "b": ["我叫李月。", "Wǒ jiào Lǐ Yuè.", "My name is Li Yue."], "wrong": [["我是美国人。", "Wǒ shì Měiguórén."], ["她是老师。", "Tā shì lǎoshī."]]},
+    {"l": "3", "a": ["你是中国人吗？", "Nǐ shì Zhōngguórén ma?", "Are you Chinese?"], "b": ["不是，我是美国人。", "Bú shì, wǒ shì Měiguórén.", "No, I'm American."], "wrong": [["我叫李月。", "Wǒ jiào Lǐ Yuè."], ["他是老师。", "Tā shì lǎoshī."]]},
+    {"l": "4", "a": ["她是谁？", "Tā shì shéi?", "Who is she?"], "b": ["她是我的汉语老师。", "Tā shì wǒ de Hànyǔ lǎoshī.", "She is my Chinese teacher."], "wrong": [["我是学生。", "Wǒ shì xuésheng."], ["他叫什么名字？", "Tā jiào shénme míngzi?"]]},
+    {"l": "4", "a": ["你是哪国人？", "Nǐ shì nǎ guó rén?", "What country are you from?"], "b": ["我是中国人。", "Wǒ shì Zhōngguórén.", "I'm Chinese."], "wrong": [["我是老师。", "Wǒ shì lǎoshī."], ["他是美国人。", "Tā shì Měiguórén."]]},
+    {"l": "5", "a": ["你家有几口人？", "Nǐ jiā yǒu jǐ kǒu rén?", "How many people are in your family?"], "b": ["我家有三口人。", "Wǒ jiā yǒu sān kǒu rén.", "There are three people in my family."], "wrong": [["我女儿四岁了。", "Wǒ nǚ'ér sì suì le."], ["她是我的老师。", "Tā shì wǒ de lǎoshī."]]},
+    {"l": "5", "a": ["你女儿几岁了？", "Nǐ nǚ'ér jǐ suì le?", "How old is your daughter?"], "b": ["她今年四岁了。", "Tā jīnnián sì suì le.", "She is four this year."], "wrong": [["她叫李月。", "Tā jiào Lǐ Yuè."], ["我家有四口人。", "Wǒ jiā yǒu sì kǒu rén."]]},
+    {"l": "6", "a": ["你会说汉语吗？", "Nǐ huì shuō Hànyǔ ma?", "Can you speak Chinese?"], "b": ["我会说汉语。", "Wǒ huì shuō Hànyǔ.", "I can speak Chinese."], "wrong": [["我不是老师。", "Wǒ bú shì lǎoshī."], ["中国菜很好吃。", "Zhōngguó cài hěn hǎochī."]]},
+    {"l": "6", "a": ["中国菜好吃吗？", "Zhōngguó cài hǎochī ma?", "Is Chinese food tasty?"], "b": ["中国菜很好吃。", "Zhōngguó cài hěn hǎochī.", "Chinese food is very tasty."], "wrong": [["我会写汉字。", "Wǒ huì xiě Hànzì."], ["她是中国人。", "Tā shì Zhōngguórén."]]},
+    {"l": "7", "a": ["今天几号？", "Jīntiān jǐ hào?", "What's the date today?"], "b": ["今天九月一号。", "Jīntiān jiǔ yuè yī hào.", "Today is September 1st."], "wrong": [["我今年二十岁。", "Wǒ jīnnián èrshí suì."], ["明天我去学校。", "Míngtiān wǒ qù xuéxiào."]]},
+    {"l": "7", "a": ["明天星期几？", "Míngtiān xīngqī jǐ?", "What day is tomorrow?"], "b": ["明天星期六。", "Míngtiān xīngqī liù.", "Tomorrow is Saturday."], "wrong": [["明天我去学校。", "Míngtiān wǒ qù xuéxiào."], ["昨天是三号。", "Zuótiān shì sān hào."]]},
+    {"l": "8", "a": ["你想喝什么？", "Nǐ xiǎng hē shénme?", "What would you like to drink?"], "b": ["我想喝茶。", "Wǒ xiǎng hē chá.", "I'd like to drink tea."], "wrong": [["我想去商店。", "Wǒ xiǎng qù shāngdiàn."], ["我想吃米饭。", "Wǒ xiǎng chī mǐfàn."]]},
+    {"l": "8", "a": ["这个杯子多少钱？", "Zhège bēizi duōshao qián?", "How much is this cup?"], "b": ["二十八块。", "Èrshíbā kuài.", "28 kuai."], "wrong": [["二十八岁。", "Èrshíbā suì."], ["二十八号。", "Èrshíbā hào."]]},
+    {"l": "9", "a": ["你儿子在哪儿工作？", "Nǐ érzi zài nǎr gōngzuò?", "Where does your son work?"], "b": ["他在医院工作。", "Tā zài yīyuàn gōngzuò.", "He works in a hospital."], "wrong": [["他今年二十岁。", "Tā jīnnián èrshí suì."], ["他喜欢喝茶。", "Tā xǐhuan hē chá."]]},
+    {"l": "9", "a": ["小猫在哪儿？", "Xiǎo māo zài nǎr?", "Where is the kitten?"], "b": ["小猫在椅子下面。", "Xiǎo māo zài yǐzi xiàmiàn.", "The kitten is under the chair."], "wrong": [["小猫很漂亮。", "Xiǎo māo hěn piàoliang."], ["我有一个小狗。", "Wǒ yǒu yí ge xiǎo gǒu."]]},
+    {"l": "10", "a": ["我能坐这儿吗？", "Wǒ néng zuò zhèr ma?", "Can I sit here?"], "b": ["请坐！", "Qǐng zuò!", "Please sit down!"], "wrong": [["再见！", "Zàijiàn!"], ["我在医院工作。", "Wǒ zài yīyuàn gōngzuò."]]},
+    {"l": "11", "a": ["现在几点？", "Xiànzài jǐ diǎn?", "What time is it now?"], "b": ["现在十点十分。", "Xiànzài shí diǎn shí fēn.", "It's 10:10 now."], "wrong": [["今天十号。", "Jīntiān shí hào."], ["他今年十岁。", "Tā jīnnián shí suì."]]},
+    {"l": "11", "a": ["你什么时候回家？", "Nǐ shénme shíhou huí jiā?", "When are you going home?"], "b": ["我下午五点回家。", "Wǒ xiàwǔ wǔ diǎn huí jiā.", "I'm going home at 5 pm."], "wrong": [["我家在北京。", "Wǒ jiā zài Běijīng."], ["我去商店买杯子。", "Wǒ qù shāngdiàn mǎi bēizi."]]},
+    {"l": "12", "a": ["明天天气怎么样？", "Míngtiān tiānqì zěnmeyàng?", "What will the weather be like tomorrow?"], "b": ["明天会下雨。", "Míngtiān huì xià yǔ.", "It will rain tomorrow."], "wrong": [["明天星期一。", "Míngtiān xīngqī yī."], ["昨天太热了。", "Zuótiān tài rè le."]]},
+    {"l": "12", "a": ["你身体怎么样？", "Nǐ shēntǐ zěnmeyàng?", "How's your health?"], "b": ["我身体很好。", "Wǒ shēntǐ hěn hǎo.", "I'm in good health."], "wrong": [["我爱吃水果。", "Wǒ ài chī shuǐguǒ."], ["今天不冷。", "Jīntiān bù lěng."]]},
+    {"l": "13", "a": ["你在做什么呢？", "Nǐ zài zuò shénme ne?", "What are you doing?"], "b": ["我在看书呢。", "Wǒ zài kàn shū ne.", "I'm reading a book."], "wrong": [["我昨天去商店了。", "Wǒ zuótiān qù shāngdiàn le."], ["我会说汉语。", "Wǒ huì shuō Hànyǔ."]]},
+    {"l": "14", "a": ["你昨天去哪儿了？", "Nǐ zuótiān qù nǎr le?", "Where did you go yesterday?"], "b": ["我去商店了。", "Wǒ qù shāngdiàn le.", "I went to the shop."], "wrong": [["我明天去北京。", "Wǒ míngtiān qù Běijīng."], ["他去学校了。", "Tā qù xuéxiào le."]]},
+    {"l": "15", "a": ["你是怎么来的？", "Nǐ shì zěnme lái de?", "How did you get here?"], "b": ["我是坐飞机来的。", "Wǒ shì zuò fēijī lái de.", "I came by plane."], "wrong": [["我是昨天来的。", "Wǒ shì zuótiān lái de."], ["我是中国人。", "Wǒ shì Zhōngguórén."]]},
+    {"l": "h2-1", "a": ["你最喜欢什么运动？", "Nǐ zuì xǐhuan shénme yùndòng?", "What sport do you like most?"], "b": ["我最喜欢踢足球。", "Wǒ zuì xǐhuan tī zúqiú.", "I like playing football most."], "wrong": [["我最喜欢中国菜。", "Wǒ zuì xǐhuan Zhōngguó cài."], ["九月去北京最好。", "Jiǔ yuè qù Běijīng zuì hǎo."]]}
+  ]
+}

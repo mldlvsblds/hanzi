@@ -251,6 +251,7 @@ routes.home = () => {
     </div>
   </section>
   <div class="tiles">
+    <a class="tile wide accent" href="#/mix"><b>🔀 Mixed sentences</b><span>Gaps, building, listening and dialogs, all shuffled</span></a>
     <a class="tile" href="#/cards"><b>🃏 Flashcards</b><span>Learn words with spaced repetition</span></a>
     <a class="tile" href="#/write"><b>✍️ Write hanzi</b><span>Stroke-by-stroke with your finger or Pencil</span></a>
     <a class="tile accent" href="#/grammar"><b>🧱 Grammar</b><span>Build sentences, earn stars</span></a>

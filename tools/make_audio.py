@@ -79,6 +79,10 @@ def texts():
         for line in open(epath, encoding='utf-8'):
             if '|' in line and not line.lstrip().startswith('//'):
                 out.append(line.split('|')[1].strip())
+    dpath = os.path.join(ROOT, 'data', 'dialogs.json')
+    if os.path.exists(dpath):  # mini dialogs of the Mix category
+        for d in json.load(open(dpath, encoding='utf-8'))['dialogs']:
+            out.extend([d['a'][0], d['b'][0]])
     seen, res = set(), []
     for t in out:
         t = t.strip()
