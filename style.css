@@ -604,3 +604,5 @@ p.center { text-align: center; }
 .ghint details { margin-top: 6px; }
 .ghint summary { cursor: pointer; color: var(--accent); padding: 6px 0; }
 .gfb { max-height: 78vh; overflow-y: auto; overscroll-behavior: contain; }
+
+.seg-n { display: block; font-size: .72rem; font-weight: 400; color: var(--muted); }

@@ -203,6 +203,12 @@ const shortLabel = k => /^\d+$/.test(k) ? 'L' + k : /^h2-(\d+)$/.test(k) ? 'L' +
 // ---------- SRS (flashcards) ----------
 const DAY = 864e5, INTERVALS = [0, 10 * 6e4, DAY, 3 * DAY, 7 * DAY, 21 * DAY, 60 * DAY];
 var srs = store.get('srs', {});
+// Every direction has its own entry: "id" = hanzi → meaning (also all ratings from before the split), "id|m2h", "id|a2h"
+const CARD_MODES = [['h2m', 'Hanzi → meaning'], ['m2h', 'Meaning → hanzi'], ['a2h', 'Listen → hanzi']];
+const srsKey = (w, mode) => mode === 'h2m' ? w.id : w.id + '|' + mode;
+const srsOf = (w, mode) => srs[srsKey(w, mode)];
+const isDue = (w, mode) => { const s = srsOf(w, mode); return !!s && s.due <= Date.now(); };
+const knownIn = (w, mode) => (srsOf(w, mode)?.b || 0) >= 2;
 // g: 0 Again · 1 Hard · 2 Good · 3 Easy
 function gradePlan(id, g) {
   const b0 = srs[id]?.b || 0;
@@ -216,7 +222,7 @@ function grade(id, g) {
   store.set('srs', srs);
 }
 const fmtWait = ms => ms < 36e5 ? Math.max(1, Math.round(ms / 6e4)) + 'm' : ms < DAY ? Math.round(ms / 36e5) + 'h' : ms < 30 * DAY ? Math.round(ms / DAY) + 'd' : Math.round(ms / (30 * DAY)) + 'mo';
-const known = w => (srs[w.id]?.b || 0) >= 2;
+const known = w => CARD_MODES.some(([m]) => knownIn(w, m)); // learned in at least one direction
 var charStats = store.get('charStats', {}); // char -> {n, miss}
 var gStars = store.get('gStars', {}); // grammar unit id -> best practice score (%)
 function noteChar(c, mistakes) { const s = charStats[c] || { n: 0, miss: 0 }; s.n++; s.miss += mistakes; charStats[c] = s; store.set('charStats', charStats); }
@@ -240,7 +246,7 @@ function cleanupWriters() { writers.forEach(w => { try { w.cancelQuiz(); } catch
 routes.home = () => {
   const days = D.exam.date ? Math.ceil((new Date(D.exam.date + 'T08:00:00') - Date.now()) / DAY) : -1;
   const act = active(); const k = act.filter(known).length;
-  const due = act.filter(w => srs[w.id] && srs[w.id].due <= Date.now()).length;
+  const due = CARD_MODES.reduce((n, [m]) => n + act.filter(w => isDue(w, m)).length, 0);
   view().innerHTML = `
   <section class="hero">
     <div>
@@ -289,15 +295,15 @@ routes.home = () => {
 // ---------- FLASHCARDS ----------
 let cardMode = store.get('cardMode', 'h2m');
 routes.cards = () => {
-  const act = active(), now = Date.now();
-  const due = shuffle(act.filter(w => srs[w.id] && srs[w.id].due <= now));
-  const fresh = shuffle(act.filter(w => !srs[w.id])).slice(0, 15);
+  const act = active(), box = w => srsOf(w, cardMode)?.b ?? -1;
+  const due = shuffle(act.filter(w => isDue(w, cardMode)));
+  const fresh = shuffle(act.filter(w => !srsOf(w, cardMode))).slice(0, 15);
   view().innerHTML = `
   <h1>Flashcards</h1>
   <div class="seg" id="modes">
-    ${[['h2m', 'Hanzi → meaning'], ['m2h', 'Meaning → hanzi'], ['a2h', 'Listen → hanzi']].map(([k, t]) => `<button class="${cardMode === k ? 'on' : ''}" data-m="${k}">${t}</button>`).join('')}
+    ${CARD_MODES.map(([k, t]) => `<button class="${cardMode === k ? 'on' : ''}" data-m="${k}">${t}<small class="seg-n">${act.filter(w => knownIn(w, k)).length}/${act.length} learned<br>${act.filter(w => isDue(w, k)).length} due</small></button>`).join('')}
   </div>
-  <p class="muted">${due.length} due · ${fresh.length} new</p>
+  <p class="muted">${due.length} due · ${fresh.length} new <span class="small">· each direction has its own schedule</span></p>
   <div class="row">
     <button class="btn primary" id="startDue" ${due.length + fresh.length ? '' : 'disabled'}>Study due + new (${due.length + fresh.length})</button>
     <button class="btn" id="startAll">Cram all ${act.length} words</button>
@@ -307,7 +313,7 @@ routes.cards = () => {
   $('#modes').onclick = e => { const b = e.target.closest('button'); if (b) { cardMode = b.dataset.m; store.set('cardMode', cardMode); routes.cards(); } };
   $('#startDue').onclick = () => cardSession([...due, ...fresh]);
   $('#startAll').onclick = () => cardSession(shuffle(act));
-  $('#startWeak').onclick = () => cardSession(shuffle(act).sort((a, b) => (srs[a.id]?.b ?? -1) - (srs[b.id]?.b ?? -1)).slice(0, 20));
+  $('#startWeak').onclick = () => cardSession(shuffle(act).sort((a, b) => box(a) - box(b)).slice(0, 20));
 };
 // Back-of-card extras: data/cards.json (built by tools/make_cards.py)
 let CARDS = null;
@@ -392,7 +398,7 @@ function cardSession(queue) {
       <div class="front">${front}<p class="muted small">Tap to reveal <span class="kbd">· Space</span></p></div>
     </div>
     <div class="grades4 hidden" id="grades">
-      ${labels.map((l, g) => `<button class="gbtn g${g}" data-g="${g}"><b>${l}</b><span>${fmtWait(gradePlan(w.id, g).wait)}<span class="kbd"> [${g + 1}]</span></span></button>`).join('')}
+      ${labels.map((l, g) => `<button class="gbtn g${g}" data-g="${g}"><b>${l}</b><span>${fmtWait(gradePlan(srsKey(w, cardMode), g).wait)}<span class="kbd"> [${g + 1}]</span></span></button>`).join('')}
     </div>`;
     if (cardMode === 'a2h') speak(w.h);
     const card = $('#card');
@@ -423,7 +429,7 @@ function cardSession(queue) {
       $('#grades').classList.remove('hidden');
     };
     const rate = g => {
-      grade(w.id, g); done++;
+      grade(srsKey(w, cardMode), g); done++;
       queue.shift();
       if (g === 0) queue.splice(Math.min(3, queue.length), 0, w);
       show();
