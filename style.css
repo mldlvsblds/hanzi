@@ -595,3 +595,12 @@ p.center { text-align: center; }
 .mx-pairs .opt { min-height: 62px; }
 .mx-pairs .mx-en { font-size: .95rem; }
 .mx-pairs .opt.right { opacity: .45; }
+
+/* why was it wrong? */
+.ghint { text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; margin: 10px 0; font-size: .92rem; color: var(--ink); }
+.ghint p { margin: 4px 0; }
+.ghint-t { font-weight: 700; }
+.ghint .gzh-in { font-family: var(--han); font-size: 1.1em; }
+.ghint details { margin-top: 6px; }
+.ghint summary { cursor: pointer; color: var(--accent); padding: 6px 0; }
+.gfb { max-height: 78vh; overflow-y: auto; overscroll-behavior: contain; }

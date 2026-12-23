@@ -257,7 +257,7 @@ function renderEx(it, el, finish) {
       if (!ok) b.classList.add('wrong');
       $('.blank', el).textContent = it.key; $('.blank', el).classList.add('ok');
       if (keyPy) $('#keyPy', el).innerHTML = toneHtml(keyPy);
-      once(ok, answerOf(it.e), gPlain(it.e[0]));
+      once(ok, answerOf(it.e) + (ok ? '' : hintChoose(b.dataset.c, it.key, u.src || u, gWords(toks))), gPlain(it.e[0]));
     };
   } else if (it.type === 'build') {
     const alts = gAlts(it.e[0]).map(gWords);
@@ -296,7 +296,7 @@ function renderEx(it, el, finish) {
       const ok = alts.some(w => w.join('') === got);
       $('#gans', el).classList.add(ok ? 'ok' : 'bad');
       $('#gcheck', el).remove();
-      once(ok, answerOf(it.e), gPlain(it.e[0]));
+      once(ok, answerOf(it.e) + (ok ? '' : hintBuild(ans.map(x => x.t), alts, u.src || u)), gPlain(it.e[0]));
     };
     draw();
   } else if (it.type === 'fix') {

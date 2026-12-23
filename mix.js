@@ -36,7 +36,7 @@ function mixPool() {
   const add = s => { const k = hanChars(s.zh).join(''); if (!seen.has(k)) { seen.add(k); all.push({ ...s, k }); } };
   for (const u of GRAM || []) for (const e of u.ex) {
     const key = gKey(e[0]), ch = e[3] || u.choices;
-    add({ zh: gPlain(e[0]), toks: gToks(e[0]).map(t => t.replace(/^\*/, '')), src: e[0].replace(/\*/g, ''), py: e[1], en: e[2], lesson: u.lesson, key, choices: key && ch && ch.length > 1 ? uniq([key, ...ch]) : null });
+    add({ zh: gPlain(e[0]), toks: gToks(e[0]).map(t => t.replace(/^\*/, '')), src: e[0].replace(/\*/g, ''), py: e[1], en: e[2], lesson: u.lesson, unit: u, key, choices: key && ch && ch.length > 1 ? uniq([key, ...ch]) : null });
   }
   for (const [word, e] of Object.entries((typeof CARDS !== 'undefined' && CARDS && CARDS.ex) || {})) {
     const w = byWord.get(word), toks = w && mixTokens(e[0], e[1]); if (!toks) continue;
@@ -75,12 +75,12 @@ const MIX_MAKE = {
     if (choices.length < 3) return null;
     let done = false;
     const toks = s.toks.map(t => t === key && !done ? (done = true, '*' + t) : t).join(' ');
-    return { type: 'choose', u: { title: 'Fill the gap' }, e: [toks, s.py, s.en], key, choices };
+    return { type: 'choose', u: { title: 'Fill the gap', src: s.unit }, e: [toks, s.py, s.en], key, choices };
   },
   build(s, listen) {
     const n = gWords(s.toks).length; if (n < 3 || n > 10) return null;
     const extra = mixDistractors(s.key || s.toks[0], s.toks, n > 5 ? 2 : 3);
-    return { type: 'build', listen, extra: extra.length, u: { title: listen ? 'Listen and build' : 'Build the sentence', choices: extra }, e: [s.src, s.py, s.en] };
+    return { type: 'build', listen, extra: extra.length, u: { title: listen ? 'Listen and build' : 'Build the sentence', choices: extra, src: s.unit }, e: [s.src, s.py, s.en] };
   },
   listen(s) { return MIX_MAKE.build(s, true); },
   meaning(s, pool, hear) {
@@ -93,7 +93,7 @@ const MIX_MAKE = {
         : `<div class="gsent pysent" data-say="${esc(s.zh)}">${pySentence(s.zh, s.py)} <span class="say-ico">🔊</span></div>`}
         <div class="opts col">${opts.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
       if (hear) { speak(s.zh); $('#mxShow', el).onclick = () => { $('#mxText', el).classList.remove('hidden'); $('#mxShow', el).remove(); }; }
-      mixPick(el, opts.indexOf(s.en), ok => finish(ok, mixAnswer(s), s.zh));
+      mixPick(el, opts.indexOf(s.en), ok => finish(ok, mixAnswer(s) + (ok ? '' : hintWords(s.toks)), s.zh));
     } };
   },
   hear(s, pool) { return MIX_MAKE.meaning(s, pool, true); }
@@ -118,7 +118,7 @@ function mixDialog(d) {
     speak(d.a[0]);
     mixPick(el, opts.indexOf(d.b), ok => {
       $('#mxB', el).innerHTML = pySentence(d.b[0], d.b[1]);
-      finish(ok, `<div class="gen">A: ${esc(d.a[2])}</div><div class="gen">B: ${esc(d.b[2])}</div>`, d.b[0]);
+      finish(ok, `<div class="gen">A: ${esc(d.a[2])}</div><div class="gen">B: ${esc(d.b[2])}</div>${ok ? '' : hintDialog(d.a[0])}`, d.b[0]);
     });
   } };
 }
