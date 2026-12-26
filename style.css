@@ -606,3 +606,15 @@ p.center { text-align: center; }
 .gfb { max-height: 78vh; overflow-y: auto; overscroll-behavior: contain; }
 
 .seg-n { display: block; font-size: .72rem; font-weight: 400; color: var(--muted); }
+
+/* mistake notebook */
+.mis-cats { margin: 12px 0; }
+.mis-list { list-style: none; margin: 10px 0; padding: 0; }
+.mis { display: flex; align-items: center; gap: 6px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.mis.later { opacity: .65; }
+.mis-t { flex: 1; min-width: 0; }
+.mis-h { font-family: var(--han); font-size: 1.2rem; font-weight: 600; }
+.mis-m, .mis-l { display: block; font-size: .9rem; }
+.mis-l { color: var(--muted); font-size: .8rem; }
+.mis-ok { color: var(--good); }
+.mis-done { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin: 12px 0; }

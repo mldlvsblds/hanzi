@@ -31,7 +31,7 @@ function mixAlt(toks) {
   if (e > 0 && MIX_PRON.test(toks[e] || '') && e + 1 < toks.length) return [toks[e], ...toks.slice(0, e), ...toks.slice(e + 1)];
   return null;
 }
-function mixPool() {
+function mixPool(everything) {
   const byWord = new Map(state.words.map(w => [w.h, w])), seen = new Set(), all = [];
   const add = s => { const k = hanChars(s.zh).join(''); if (!seen.has(k)) { seen.add(k); all.push({ ...s, k }); } };
   for (const u of GRAM || []) for (const e of u.ex) {
@@ -43,6 +43,7 @@ function mixPool() {
     const alt = mixAlt(toks);
     add({ zh: e[0], toks, src: toks.join(' ') + (alt ? '|' + alt.join(' ') : ''), py: e[1], en: e[2], lesson: w.lesson, key: toks.includes(word) ? word : null });
   }
+  if (everything) return all;
   const mine = all.filter(s => state.sel.has(s.lesson));
   return mine.length >= 12 ? mine : all;
 }
@@ -87,7 +88,7 @@ const MIX_MAKE = {
     const near = shuffle(pool.filter(x => x.en !== s.en && x.k !== s.k)).sort((a, b) => Math.abs(a.en.length - s.en.length) - Math.abs(b.en.length - s.en.length)).slice(0, 8);
     const opts = shuffle([s.en, ...uniq(near.map(x => x.en)).slice(0, 8).sort(() => Math.random() - .5).slice(0, 2)]);
     if (opts.length < 3) return null;
-    return { type: 'meaning', render(el, finish) {
+    return { type: 'meaning', mk: `s|${hear ? 'hear' : 'read'}|${s.k}`, render(el, finish) {
       el.innerHTML = `<p class="eyebrow">${hear ? 'Listening' : 'Reading'}</p><h2 class="gprompt">What does it mean?</h2>
         ${hear ? `${mixPlay(s.zh)}<p class="center"><button class="link" id="mxShow">Can't listen? Show the text</button></p><div class="gsent pysent hidden" id="mxText">${pySentence(s.zh, s.py)}</div>`
         : `<div class="gsent pysent" data-say="${esc(s.zh)}">${pySentence(s.zh, s.py)} <span class="say-ico">🔊</span></div>`}
@@ -110,7 +111,7 @@ function mixPick(el, right, done) {
 }
 function mixDialog(d) {
   const opts = shuffle([d.b, ...d.wrong]), line = (who, cls, html) => `<div class="mx-line ${cls}"><span class="mx-who">${who}</span><div class="mx-bub">${html}</div></div>`;
-  return { type: 'dialog', render(el, finish) {
+  return { type: 'dialog', mk: 'd|dialog|' + d.a[0], render(el, finish) {
     el.innerHTML = `<p class="eyebrow">Dialog</p><h2 class="gprompt">Which sentence fits?</h2>
       ${line('A', '', `<div class="pysent" data-say="${esc(d.a[0])}">${pySentence(d.a[0], d.a[1])}</div>`)}
       ${line('B', 'b', '<div id="mxB" class="pysent"><span class="muted">＿＿＿＿</span></div>')}
@@ -139,7 +140,7 @@ function mixPairs() {
       if (!sel || sel.dataset.s === b.dataset.s) { if (sel) sel.classList.remove('sel'); sel = sel === b ? null : b; if (sel) sel.classList.add('sel'); return; }
       const a = sel; sel = null; a.classList.remove('sel');
       if (a.dataset.w === b.dataset.w) { [a, b].forEach(x => { x.disabled = true; x.classList.add('right'); }); if (!--left) finish(miss < 2, miss ? `<p class="small">${miss} wrong ${miss === 1 ? 'try' : 'tries'}</p>` : ''); }
-      else { miss++; [a, b].forEach(x => { x.classList.remove('shake'); void x.offsetWidth; x.classList.add('shake', 'wrong'); setTimeout(() => x.classList.remove('shake', 'wrong'), 400); }); }
+      else { miss++; logAnswer('w|read|' + words[+(a.dataset.s === 'h' ? a : b).dataset.w].id, false); [a, b].forEach(x => { x.classList.remove('shake'); void x.offsetWidth; x.classList.add('shake', 'wrong'); setTimeout(() => x.classList.remove('shake', 'wrong'), 400); }); }
     };
   } };
 }

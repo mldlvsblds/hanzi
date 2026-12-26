@@ -5,6 +5,7 @@ A small study app for HSK标准教程 1 and 2: all of HSK 1, plus HSK 2 (lessons
 ## What's inside
 - **Flashcards** use spaced repetition: hanzi → meaning, meaning → hanzi, or listen → hanzi.
 - **Write** practice checks each stroke as you draw it with a finger or Apple Pencil. There are two modes: Trace (with an outline) and From memory.
+- **Mistakes** collects what you got wrong in flashcards, writing, grammar, Mix and drills. Get an item right on two different days and it leaves the notebook.
 - **Drills** match the parts of the midterm: picture/word, write from pinyin, radicals, character structure, fill in the blank, tone changes (不/一/3rd+3rd), stroke count and stroke order, measure words, sentence types, sentence/picture, dialogues, listening, and pinyin spelling rules. A **Mock exam** combines all of them and gives a score.
 - **Grammar:** 28 bite-sized grammar points (HSK 1 + HSK 2 L1). Each one has the pattern as colored blocks, tap-to-hear examples and a "watch out" tip, then a practice round: build the sentence from word tiles, pick the missing word, spot the wrong sentence, quick checks. Missed items come back at the end, and you earn up to 3 stars per point.
 - **Words** lists all vocabulary with pronunciation and an animated stroke order.

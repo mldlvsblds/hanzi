@@ -184,6 +184,7 @@ function gPractice(units, title, n = 8, unitId, opts = {}) {
   const step = () => {
     if (gPractice.token !== token) return;
     if (i >= items.length) return done();
+    cleanupWriters();
     const it = items[i];
     const isRetry = i >= firstTry;
     view().innerHTML = `
@@ -195,7 +196,7 @@ function gPractice(units, title, n = 8, unitId, opts = {}) {
       <div id="gfb" class="gfb" aria-live="polite"></div>`;
     bindPyToggle(view());
     renderEx(it, $('#gq'), (ok, answerHtml, sayText) => {
-      if (!isRetry) { if (ok) right++; if (opts.onAnswer) opts.onAnswer(it, ok); }
+      if (!isRetry) { if (ok) right++; const mk = mistakeKey(it); if (mk) logAnswer(mk, ok); if (opts.onAnswer) opts.onAnswer(it, ok); }
       combo = ok ? combo + 1 : 0;
       if (!ok && !it.retried && retries < (opts.retries || 4)) { items.push({ ...it, retried: true }); retries++; }
       if (!ok) try { navigator.vibrate && navigator.vibrate(40); } catch (e) { }
@@ -220,13 +221,20 @@ function gPractice(units, title, n = 8, unitId, opts = {}) {
       ${starHtml(stars, 'big pop')}
       <h1>${pct >= 90 ? '太棒了！Amazing!' : pct >= 70 ? '很好！Well done!' : '加油！Keep going!'}</h1>
       <p>${right} of ${firstTry} right on the first try${improved && unitId ? ' · new best!' : ''}</p>
-      <div class="row center"><button class="btn primary" id="gagain">Practice again</button><a class="btn" href="${back}">${opts.backLabel || (unitId ? 'Back to lesson' : 'All grammar')}</a></div></div>`;
-    $('#gagain').onclick = () => gPractice(units, title, n, unitId, opts);
+      <div class="row center"><button class="btn primary" id="gagain">Practice again</button><a class="btn" href="${back}">${opts.backLabel || (unitId ? 'Back to lesson' : 'All grammar')}</a>${opts.hist === 'Mistakes' ? '' : misLink()}</div></div>`;
+    $('#gagain').onclick = opts.again || (() => gPractice(units, title, n, unitId, opts));
   };
   if (!items.length) { view().innerHTML = '<p class="muted pad">No exercises here yet.</p>'; return; }
   step();
 }
 
+// key of an exercise in the mistake notebook (see mistakes.js)
+function mistakeKey(it) {
+  if (it.mk) return it.mk;
+  if (it.type === 'choose' || it.type === 'build') return `s|${it.listen ? 'hear' : 'use'}|${hanChars(gPlain(it.e[0])).join('')}`;
+  if (it.type === 'fix') return `x|${it.u.id}|${gPlain(it.w[0])}`;
+  return it.type === 'quiz' ? `x|${it.u.id}|${it.q[0]}` : null;
+}
 // Renders one exercise into el; calls finish(ok, answerHtml, textToSpeak) once answered.
 function renderEx(it, el, finish) {
   const u = it.u || {};

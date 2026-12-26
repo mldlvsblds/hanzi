@@ -227,6 +227,18 @@ var charStats = store.get('charStats', {}); // char -> {n, miss}
 var gStars = store.get('gStars', {}); // grammar unit id -> best practice score (%)
 function noteChar(c, mistakes) { const s = charStats[c] || { n: 0, miss: 0 }; s.n++; s.miss += mistakes; charStats[c] = s; store.set('charStats', charStats); }
 
+// 📕 Mistake notebook: key → { n: times wrong, ok: right on how many different days since, t: last change }. ok 2 = fixed.
+var mistakes = store.get('mistakes', {});
+const misDue = m => m.ok < 1 || (m.ok < 2 && new Date(m.t).toDateString() !== new Date().toDateString());
+const misDueCount = () => Object.values(mistakes).filter(misDue).length;
+function logAnswer(key, ok) {
+  const m = mistakes[key];
+  if (ok && (!m || !misDue(m))) return; // only known mistakes can be fixed, and only one step per day
+  mistakes[key] = ok ? { ...m, ok: m.ok + 1, t: Date.now() } : { n: (m ? m.n : 0) + 1, ok: 0, t: Date.now() };
+  store.set('mistakes', mistakes);
+}
+const misLink = () => misDueCount() ? `<a class="btn" href="#/mistakes">📕 Mistakes (${misDueCount()})</a>` : '';
+
 // ---------- routing ----------
 const view = () => $('#view');
 const routes = {};
@@ -235,7 +247,7 @@ window.addEventListener('hashchange', render);
 function render() {
   cleanupWriters(); stopSpeech();
   const [, name = 'home', ...rest] = (location.hash || '#/home').split('/');
-  $$('.nav a').forEach(a => a.classList.toggle('on', a.dataset.r === name || (name === 'notes' && a.dataset.r === 'grammar')));
+  $$('.nav a').forEach(a => a.classList.toggle('on', a.dataset.r === name || (name === 'notes' && a.dataset.r === 'grammar') || (name === 'mistakes' && a.dataset.r === 'home')));
   (routes[name] || routes.home)(...rest.map(decodeURIComponent));
   window.scrollTo(0, 0);
 }
@@ -258,6 +270,7 @@ routes.home = () => {
   </section>
   <div class="tiles">
     <a class="tile wide accent" href="#/mix"><b>🔀 Mixed sentences</b><span>Gaps, building, listening and dialogs, all shuffled</span></a>
+    <a class="tile wide" href="#/mistakes"><b>📕 Mistakes${misDueCount() ? ` · ${misDueCount()} to review` : ''}</b><span>Everything you got wrong, collected to practise again</span></a>
     <a class="tile" href="#/cards"><b>🃏 Flashcards</b><span>Learn words with spaced repetition</span></a>
     <a class="tile" href="#/write"><b>✍️ Write hanzi</b><span>Stroke-by-stroke with your finger or Pencil</span></a>
     <a class="tile accent" href="#/grammar"><b>🧱 Grammar</b><span>Build sentences, earn stars</span></a>
@@ -377,7 +390,7 @@ document.addEventListener('keydown', e => {
   if (cardKeys(e.key)) e.preventDefault();
 });
 function cardSession(queue) {
-  queue = [...queue]; let done = 0;
+  queue = [...queue]; let done = 0; const missed = new Set(); // missed in this session: getting it right a minute later proves little
   const show = () => {
     if (!queue.length) {
       cardKeys = null;
@@ -429,6 +442,9 @@ function cardSession(queue) {
       $('#grades').classList.remove('hidden');
     };
     const rate = g => {
+      const mk = `w|${{ h2m: 'read', m2h: 'recall', a2h: 'hear' }[cardMode]}|${w.id}`;
+      if (g === 0) { if (srsOf(w, cardMode)) logAnswer(mk, false); missed.add(w.id); } // the first look at a new card is no mistake
+      else if (g >= 2 && !missed.has(w.id)) logAnswer(mk, true);
       grade(srsKey(w, cardMode), g); done++;
       queue.shift();
       if (g === 0) queue.splice(Math.min(3, queue.length), 0, w);
@@ -533,7 +549,7 @@ routes.write = (id) => {
   const weak = w => hanChars(w.h).reduce((s, c) => s + ((charStats[c]?.miss || 0) / (charStats[c]?.n || 1)), 0);
   queue = queue || pool();
   let i = 0;
-  const show = () => {
+  const show = again => {
     cleanupWriters();
     const w = queue[i % queue.length];
     const chars = hanChars(w.h);
@@ -561,14 +577,16 @@ routes.write = (id) => {
     $('#strict').onchange = e => { store.set('strictWrite', e.target.checked); show(); };
     $('#wmodes').onclick = e => { const b = e.target.closest('button'); if (b) { writeMode = b.dataset.m; store.set('writeMode', writeMode); show(); } };
     $('#next').onclick = () => { i++; show(); };
-    $('#redo').onclick = show;
+    $('#redo').onclick = () => show(true);
     writeWord($('#wtarget'), $('#wbox'), w, {
       outline: writeMode === 'trace',
       onChar: (k, c, mistakes) => {
         const spans = $$('#pc span'); spans[k].textContent = c; spans[k].className = mistakes ? 'ok-ish' : 'ok';
         if (spans[k + 1]) spans[k + 1].classList.add('cur');
       },
-      onDone: (total) => {
+      onDone: (total, revealed) => {
+        const ok = !revealed && total <= 2 * chars.length; // same limit as in the drills; tracing only counts when it goes wrong
+        if (writeMode === 'recall' ? !again || !ok : total > 2 * chars.length) logAnswer('w|write|' + w.id, ok);
         $('#fb').innerHTML = total === 0 ? '✨ Perfect!' : `Done — ${total} mistake${total > 1 ? 's' : ''}.`;
         speak(w.h);
       },
@@ -637,6 +655,7 @@ function writeWord(target, box, w, { outline, onChar, onDone, hintBtn, msgEl }) 
 // ---------- QUESTION GENERATORS ----------
 const optionSet = (correct, wrongs) => shuffle([{ html: correct, correct: true }, ...wrongs.map(x => ({ html: x, correct: false }))]);
 const G = {
+  // Every question carries mk, its key in the mistake notebook; the notebook calls the generators with a fixed subject.
   pictureTF() {
     const words = new Set(active().map(w => w.h));
     let keys = Object.keys(D.emoji).filter(k => words.has(k)); if (keys.length < 4) keys = Object.keys(D.emoji);
@@ -646,65 +665,62 @@ const G = {
     return {
       type: 'mcq', section: 'I · Picture & word', prompt: `<p class="q">Do the picture and the word match?</p><div class="pic">${D.emoji[k]}</div><div class="big-h">${esc(shown)}</div>`,
       options: [{ html: '√ true', correct: match }, { html: '× false', correct: !match }], cols: 2,
-      explain: `${esc(shown)} ${w ? esc(w.p) + ' = ' + esc(w.m) : ''} ${match ? '' : `· The picture shows ${esc(k)}.`}`, say: shown,
+      explain: `${esc(shown)} ${w ? esc(w.p) + ' = ' + esc(w.m) : ''} ${match ? '' : `· The picture shows ${esc(k)}.`}`, say: shown, mk: w && 'w|read|' + w.id,
     };
   },
-  write() {
-    const w = pick(active().filter(x => hanChars(x.h).length >= 1 && hanChars(x.h).length <= 3));
-    return { type: 'write', section: 'II · Write hanzi from pinyin', word: w };
+  write(w = pick(active().filter(x => hanChars(x.h).length >= 1 && hanChars(x.h).length <= 3))) {
+    return { type: 'write', mk: 'w|write|' + w.id, section: 'II · Write hanzi from pinyin', word: w };
   },
-  radical() {
+  radical(fixed) {
     const keys = Object.keys(D.radicals).filter(r => D.radicals[r].chars.length >= 2);
-    const r = pick(keys); const g = D.radicals[r];
+    const r = fixed || pick(keys); const g = D.radicals[r];
     const correct = sample([...g.chars], Math.min(g.chars.length, 3));
     const black = new Set([...g.chars, ...(D.radicalBlacklist[r] || '')]);
     const pool = uniq(Object.values(D.radicals).flatMap(x => [...x.chars])).filter(c => !black.has(c));
     const items = shuffle([...correct.map(c => ({ h: c, correct: true })), ...sample(pool, 8 - correct.length).map(c => ({ h: c, correct: false }))]);
     return {
-      type: 'multi', section: 'III · Radicals', prompt: `<p class="q">Select <b>all</b> characters with the radical</p><div class="big-h">${r}</div><p class="muted">${esc(g.name)}</p>`,
+      type: 'multi', mk: 'q|radical|' + r, section: 'III · Radicals', prompt: `<p class="q">Select <b>all</b> characters with the radical</p><div class="big-h">${r}</div><p class="muted">${esc(g.name)}</p>`,
       items, explain: `${r} (${esc(g.name)}): ${[...g.chars].join(' ')}`,
     };
   },
-  structure() {
+  structure(fixed) {
     const S = D.structures, keys = Object.keys(S).filter(k => S[k].chars.length >= 2);
-    if (Math.random() < 0.5) {
+    if (fixed ? !S[fixed] : Math.random() < 0.5) {
       const all = Object.keys(S).flatMap(k => [...S[k].chars].map(c => [c, k]));
       const actSet = new Set(activeChars());
       const cand = all.filter(([c]) => actSet.has(c));
-      const [c, k] = pick(cand.length ? cand : all);
+      const [c, k] = fixed ? all.find(x => x[0] === fixed) : pick(cand.length ? cand : all);
       const wrong = sample(Object.keys(S).filter(x => x !== k), 3).map(x => S[x].name);
-      return { type: 'mcq', section: 'III · Character structure', prompt: `<p class="q">What is the structure of</p><div class="big-h">${c}</div>`, options: optionSet(S[k].name, wrong), explain: `${c}: ${S[k].name}` };
+      return { type: 'mcq', mk: 'q|structure|' + c, section: 'III · Character structure', prompt: `<p class="q">What is the structure of</p><div class="big-h">${c}</div>`, options: optionSet(S[k].name, wrong), explain: `${c}: ${S[k].name}` };
     }
-    const k = pick(keys);
+    const k = fixed || pick(keys);
     const correct = sample([...S[k].chars], 3);
     const others = Object.keys(S).filter(x => x !== k).flatMap(x => [...S[x].chars]);
     const items = shuffle([...correct.map(h => ({ h, correct: true })), ...sample(others, 5).map(h => ({ h, correct: false }))]);
-    return { type: 'multi', section: 'III · Character structure', prompt: `<p class="q">Select <b>all</b> characters with this structure:</p><p class="big-m">${S[k].name}</p>`, items, explain: `${S[k].name}: e.g. ${[...S[k].chars].slice(0, 8).join(' ')}` };
+    return { type: 'multi', mk: 'q|structure|' + k, section: 'III · Character structure', prompt: `<p class="q">Select <b>all</b> characters with this structure:</p><p class="big-m">${S[k].name}</p>`, items, explain: `${S[k].name}: e.g. ${[...S[k].chars].slice(0, 8).join(' ')}` };
   },
-  fill() {
+  fill(fixed) {
     const words = new Set(active().map(w => w.h));
     let pool = D.fill.filter(f => words.has(f[1])); if (pool.length < 3) pool = D.fill;
-    const [s, a, ...wr] = pick(pool);
-    return { type: 'mcq', section: 'IV · Fill in the blank', prompt: `<p class="q">Choose the word that fits:</p><p class="sent">${esc(s)}</p>`, options: optionSet(a, wr), explain: esc(s.replace('＿＿', a)), say: s.replace('＿＿', a) };
+    const [s, a, ...wr] = fixed ? D.fill.find(f => f[0] === fixed) : pick(pool);
+    return { type: 'mcq', mk: 'q|fill|' + s, section: 'IV · Fill in the blank', prompt: `<p class="q">Choose the word that fits:</p><p class="sent">${esc(s)}</p>`, options: optionSet(a, wr), explain: esc(s.replace('＿＿', a)), say: s.replace('＿＿', a) };
   },
-  sandhi() {
-    const [ph, c, ans, rule] = pick(D.sandhi);
+  sandhi(fixed) {
+    const [ph, c, ans, rule] = fixed ? D.sandhi.find(x => x[0] === fixed) : pick(D.sandhi);
     const base = stripTone(ans);
     const opts = [1, 2, 3, 4].map(t => ({ html: withTone(base, t), correct: withTone(base, t) === ans }));
-    return { type: 'mcq', section: 'V · Tone changes', prompt: `<p class="q">How is <b>${c}</b> pronounced in</p><div class="big-h">${ph}</div>`, options: opts, cols: 4, explain: rule, say: ph };
+    return { type: 'mcq', mk: 'q|sandhi|' + ph, section: 'V · Tone changes', prompt: `<p class="q">How is <b>${c}</b> pronounced in</p><div class="big-h">${ph}</div>`, options: opts, cols: 4, explain: rule, say: ph };
   },
-  measure() {
-    const [s, a, ...wr] = pick(D.measure);
-    return { type: 'mcq', section: 'V · Measure words', prompt: `<p class="q">Choose the measure word:</p><p class="sent">${esc(s)}</p>`, options: optionSet(a, wr), cols: 4, explain: esc(s.replace('＿＿', a)), say: s.replace('＿＿', a) };
+  measure(fixed) {
+    const [s, a, ...wr] = fixed ? D.measure.find(x => x[0] === fixed) : pick(D.measure);
+    return { type: 'mcq', mk: 'q|measure|' + s, section: 'V · Measure words', prompt: `<p class="q">Choose the measure word:</p><p class="sent">${esc(s)}</p>`, options: optionSet(a, wr), cols: 4, explain: esc(s.replace('＿＿', a)), say: s.replace('＿＿', a) };
   },
-  meaning() {
-    const act = active(), w = pick(act);
+  meaning(w = pick(active()), way = Math.random() < 0.5 ? 'recall' : 'read') {
     const others = sample(state.words.filter(x => x.m !== w.m && x.h !== w.h), 3);
-    if (Math.random() < 0.5) return { type: 'mcq', section: 'V · Meaning', prompt: `<p class="q">Which ${hanChars(w.h).length > 1 ? 'word' : 'character'} means</p><p class="big-m">“${esc(w.m)}”</p>`, options: optionSet(`<span class="opt-h">${esc(w.h)}</span>`, others.map(o => `<span class="opt-h">${esc(o.h)}</span>`)), cols: 2, explain: `${esc(w.h)} ${esc(w.p)}`, say: w.h };
-    return { type: 'mcq', section: 'V · Meaning', prompt: `<p class="q">What does this mean?</p><div class="big-h">${esc(w.h)}</div>`, options: optionSet(esc(w.m), others.map(o => esc(o.m))), explain: `${esc(w.h)} ${esc(w.p)} = ${esc(w.m)}`, say: w.h };
+    if (way === 'recall') return { type: 'mcq', mk: 'w|recall|' + w.id, section: 'V · Meaning', prompt: `<p class="q">Which ${hanChars(w.h).length > 1 ? 'word' : 'character'} means</p><p class="big-m">“${esc(w.m)}”</p>`, options: optionSet(`<span class="opt-h">${esc(w.h)}</span>`, others.map(o => `<span class="opt-h">${esc(o.h)}</span>`)), cols: 2, explain: `${esc(w.h)} ${esc(w.p)}`, say: w.h };
+    return { type: 'mcq', mk: 'w|read|' + w.id, section: 'V · Meaning', prompt: `<p class="q">What does this mean?</p><div class="big-h">${esc(w.h)}</div>`, options: optionSet(esc(w.m), others.map(o => esc(o.m))), explain: `${esc(w.h)} ${esc(w.p)} = ${esc(w.m)}`, say: w.h };
   },
-  pinyin() {
-    const act = active(), w = pick(act);
+  pinyin(w = pick(active())) {
     if (Math.random() < 0.5) {
       // same syllables, wrong tones + another word
       const sy = w.p.split(/\s+/);
@@ -715,32 +731,31 @@ const G = {
         if (alt !== w.p) wrongs.add(alt);
       }
       while (wrongs.size < 3) wrongs.add(pick(state.words.filter(x => x.p !== w.p)).p);
-      return { type: 'mcq', section: 'V · Pinyin', prompt: `<p class="q">Choose the correct pinyin:</p><div class="big-h">${esc(w.h)}</div>`, options: optionSet(esc(w.p), [...wrongs].map(esc)), cols: 2, explain: `${esc(w.h)} = ${esc(w.m)}`, say: w.h };
+      return { type: 'mcq', mk: 'w|pinyin|' + w.id, section: 'V · Pinyin', prompt: `<p class="q">Choose the correct pinyin:</p><div class="big-h">${esc(w.h)}</div>`, options: optionSet(esc(w.p), [...wrongs].map(esc)), cols: 2, explain: `${esc(w.h)} = ${esc(w.m)}`, say: w.h };
     }
     const others = sample(state.words.filter(x => x.h !== w.h && hanChars(x.h).length === hanChars(w.h).length), 3);
-    return { type: 'mcq', section: 'V · Pinyin', prompt: `<p class="q">Which characters are</p><p class="big-m">${esc(w.p)} ${audioBtn(w.h)}</p>`, options: optionSet(`<span class="opt-h">${esc(w.h)}</span>`, others.map(o => `<span class="opt-h">${esc(o.h)}</span>`)), cols: 2, explain: `${esc(w.h)} = ${esc(w.m)}`, say: w.h };
+    return { type: 'mcq', mk: 'w|pinyin|' + w.id, section: 'V · Pinyin', prompt: `<p class="q">Which characters are</p><p class="big-m">${esc(w.p)} ${audioBtn(w.h)}</p>`, options: optionSet(`<span class="opt-h">${esc(w.h)}</span>`, others.map(o => `<span class="opt-h">${esc(o.h)}</span>`)), cols: 2, explain: `${esc(w.h)} = ${esc(w.m)}`, say: w.h };
   },
-  listen() {
-    const w = pick(active());
+  listen(w = pick(active())) {
     const others = sample(state.words.filter(x => x.h !== w.h), 3);
-    return { type: 'mcq', section: 'Listening', prompt: `<p class="q">Listen and choose</p><p class="big-m">${audioBtn(w.h)}</p>`, autoSay: w.h, options: optionSet(`<span class="opt-h">${esc(w.h)}</span>`, others.map(o => `<span class="opt-h">${esc(o.h)}</span>`)), cols: 2, explain: `${esc(w.h)} ${esc(w.p)} = ${esc(w.m)}` };
+    return { type: 'mcq', mk: 'w|hear|' + w.id, section: 'Listening', prompt: `<p class="q">Listen and choose</p><p class="big-m">${audioBtn(w.h)}</p>`, autoSay: w.h, options: optionSet(`<span class="opt-h">${esc(w.h)}</span>`, others.map(o => `<span class="opt-h">${esc(o.h)}</span>`)), cols: 2, explain: `${esc(w.h)} ${esc(w.p)} = ${esc(w.m)}` };
   },
-  async strokeCount() {
-    for (let t = 0; t < 6; t++) {
-      const c = pick(activeChars());
+  async strokeCount(fixed) {
+    for (let t = 0; t < (fixed ? 1 : 6); t++) {
+      const c = fixed || pick(activeChars());
       try {
         const d = await loadChar(c); const n = d.strokes.length;
         const set = new Set([n]);
         for (const x of shuffle([n - 2, n - 1, n + 1, n + 2, n + 3].filter(x => x > 0))) { if (set.size >= 4) break; set.add(x); }
         const options = [...set].sort((a, b) => a - b).map(x => ({ html: String(x), correct: x === n }));
-        return { type: 'mcq', section: 'V · Strokes', prompt: `<p class="q">How many strokes does this character have?</p><div class="big-h">${c}</div>`, options, cols: 4, explain: `${c} has ${n} strokes.`, after: strokeSvgSteps(d) };
+        return { type: 'mcq', mk: 'q|strokeCount|' + c, section: 'V · Strokes', prompt: `<p class="q">How many strokes does this character have?</p><div class="big-h">${c}</div>`, options, cols: 4, explain: `${c} has ${n} strokes.`, after: strokeSvgSteps(d) };
       } catch (e) { }
     }
     return null;
   },
-  async nthStroke() {
-    for (let t = 0; t < 10; t++) {
-      const c = pick(activeChars());
+  async nthStroke(fixed) {
+    for (let t = 0; t < (fixed ? 1 : 10); t++) {
+      const c = fixed || pick(activeChars());
       try {
         const d = await loadChar(c);
         const tries = shuffle([2, 2, 1, 3]).filter(n => n <= d.strokes.length);
@@ -750,7 +765,7 @@ const G = {
           const keys = ['heng', 'shu', 'pie', 'dian'];
           const ord = ['', 'first', 'second', 'third'][n];
           return {
-            type: 'mcq', section: 'V · Strokes', prompt: `<p class="q">What is the <b>${ord}</b> stroke of</p><div class="big-h">${c}</div>`,
+            type: 'mcq', mk: 'q|nthStroke|' + c, section: 'V · Strokes', prompt: `<p class="q">What is the <b>${ord}</b> stroke of</p><div class="big-h">${c}</div>`,
             options: keys.map(k => ({ html: `<span class="opt-h">${STROKE_NAMES[k][0]}</span> ${STROKE_NAMES[k][1]}`, correct: k === type })), cols: 2,
             explain: `Stroke ${n} of ${c} is ${STROKE_NAMES[type][0]} ${STROKE_NAMES[type][1]} (${STROKE_NAMES[type][2]}).`, after: strokeSvgSteps(d, n),
           };
@@ -759,30 +774,36 @@ const G = {
     }
     return null;
   },
-  sentenceType() {
+  sentenceType(fixed) {
     const T = { nominal: 'nominal predicate sentence (名词谓语句)', adjective: 'adjective predicate sentence (形容词谓语句)' };
-    const k = pick(Object.keys(T));
+    const k = fixed || pick(Object.keys(T));
     const right = pick(D.sentences[k]);
     const wrong = sample(Object.keys(D.sentences).filter(x => x !== k).flatMap(x => D.sentences[x]), 3);
-    return { type: 'mcq', section: 'V · Sentence types', prompt: `<p class="q">Which sentence is a <b>${T[k]}</b>?</p>`, options: optionSet(esc(right), wrong.map(esc)), explain: k === 'nominal' ? 'Nominal predicate: date / age / price directly as predicate, no 是.' : 'Adjective predicate: subject + 很 + adjective, no 是.' };
+    return { type: 'mcq', mk: 'q|sentenceType|' + k, section: 'V · Sentence types', prompt: `<p class="q">Which sentence is a <b>${T[k]}</b>?</p>`, options: optionSet(esc(right), wrong.map(esc)), explain: k === 'nominal' ? 'Nominal predicate: date / age / price directly as predicate, no 是.' : 'Adjective predicate: subject + 很 + adjective, no 是.' };
   },
-  pictureSentence() {
-    const [s, e] = pick(D.pictureSentences);
+  pictureSentence(fixed) {
+    const [s, e] = fixed ? D.pictureSentences.find(x => x[0] === fixed) : pick(D.pictureSentences);
     const wrong = sample(D.pictureSentences.filter(x => x[1] !== e), 3).map(x => x[1]);
-    return { type: 'mcq', section: 'VI · Sentence & picture', prompt: `<p class="q">Which picture matches?</p><p class="sent">${esc(s)} ${audioBtn(s)}</p>`, options: optionSet(`<span class="pic sm">${e}</span>`, wrong.map(x => `<span class="pic sm">${x}</span>`)), cols: 2, explain: esc(s) };
+    return { type: 'mcq', mk: 'q|pictureSentence|' + s, section: 'VI · Sentence & picture', prompt: `<p class="q">Which picture matches?</p><p class="sent">${esc(s)} ${audioBtn(s)}</p>`, options: optionSet(`<span class="pic sm">${e}</span>`, wrong.map(x => `<span class="pic sm">${x}</span>`)), cols: 2, explain: esc(s) };
   },
   dialogue() {
     const pairs = sample(D.dialogues.filter((p, i, a) => a.findIndex(q => q[1] === p[1]) === i), 5);
     return { type: 'match', section: 'VII · Dialogues', prompt: `<p class="q">Match each line with its reply.</p>`, pairs };
   },
-  pinyinRule() {
-    const [disp, num] = pick(D.pinyinRules);
+  // one line of a dialogue, for the mistake notebook
+  reply(line) {
+    const [a, b] = D.dialogues.find(p => p[0] === line), unit = s => (s.match(/[岁块口号]/) || [''])[0];
+    const wrong = sample(uniq(D.dialogues.map(p => p[1])).filter(x => x !== b && (!unit(b) || unit(x) !== unit(b))), 3);
+    return { type: 'mcq', mk: 'q|reply|' + a, section: 'VII · Dialogues', prompt: `<p class="q">Which reply fits?</p><p class="sent">${esc(a)} ${audioBtn(a)}</p>`, options: optionSet(esc(b), wrong.map(esc)), explain: `${esc(a)} — ${esc(b)}`, say: b };
+  },
+  pinyinRule(fixed) {
+    const [disp, num] = fixed ? D.pinyinRules.find(x => x[1] === fixed) : pick(D.pinyinRules);
     const ans = numToMarks(num); const tone = +num.slice(-1);
     const parts = disp.split('+').map(s => s.trim()).join('');
     const naive = markSyl(parts.replace(/\s/g, ''), tone);
     const wrongs = uniq([naive, ...[1, 2, 3, 4].filter(t => t !== tone).map(t => withTone(ans, t))]).filter(x => x !== ans).slice(0, 3);
     const tn = ['', '1st', '2nd', '3rd', '4th'][tone];
-    return { type: 'mcq', section: 'Pinyin rules', prompt: `<p class="q">Write the syllable:</p><p class="big-m">${esc(disp)} + ${tn} tone</p>`, options: optionSet(ans, wrongs), cols: 2, explain: `${esc(disp)} → ${ans}` };
+    return { type: 'mcq', mk: 'q|pinyinRule|' + num, section: 'Pinyin rules', prompt: `<p class="q">Write the syllable:</p><p class="big-m">${esc(disp)} + ${tn} tone</p>`, options: optionSet(ans, wrongs), cols: 2, explain: `${esc(disp)} → ${ans}` };
   },
 };
 function strokeSvgSteps(d, hi) {
@@ -833,6 +854,64 @@ routes.quiz = (id) => {
   <div class="list">${DRILL_LIST.map(([k, t, d]) => `<a class="list-item ${k === 'mock' ? 'accent' : ''}" href="#/quiz/${k}"><b>${t}</b><span>${d}</span></a>`).join('')}</div>`;
 };
 
+// Draws one question into body. record(ok, pts, max) and finish(html) are called once it is answered.
+function drawQ(q, body, sec, record, finish) {
+  if (q.type === 'mcq') {
+    body.innerHTML = `${sec}<div class="prompt">${q.prompt}</div><div class="opts ${q.cols === 2 ? 'c2' : q.cols === 4 ? 'c4' : ''}">${q.options.map((o, i) => `<button class="opt" data-i="${i}">${o.html}</button>`).join('')}</div>`;
+    if (q.autoSay) setTimeout(() => speak(q.autoSay), 250);
+    $('.opts', body).onclick = e => {
+      const b = e.target.closest('.opt'); if (!b || body.dataset.done) return; body.dataset.done = 1;
+      const o = q.options[+b.dataset.i];
+      $$('.opt', body).forEach((x, i) => { x.disabled = true; if (q.options[i].correct) x.classList.add('right'); });
+      if (!o.correct) b.classList.add('wrong');
+      record(o.correct);
+      if (q.say) speak(q.say);
+      finish(`<p>${o.correct ? '✅ Correct!' : '❌ Not quite.'} ${q.explain || ''}</p>${q.after || ''}`);
+    };
+  } else if (q.type === 'multi') {
+    body.innerHTML = `${sec}<div class="prompt">${q.prompt}</div><div class="opts c4 multi">${q.items.map((o, i) => `<button class="opt opt-h" data-i="${i}" aria-pressed="false">${o.h}</button>`).join('')}</div><button class="btn primary wide" id="check">Check</button>`;
+    $('.opts', body).onclick = e => { const b = e.target.closest('.opt'); if (!b || body.dataset.done) return; const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); b.classList.toggle('sel', on); };
+    $('#check').onclick = () => {
+      if (body.dataset.done) return; body.dataset.done = 1; $('#check').remove();
+      let ok = true;
+      $$('.opt', body).forEach((b, i) => { const sel = b.classList.contains('sel'), c = q.items[i].correct; b.disabled = true; if (c) b.classList.add(sel ? 'right' : 'missed'); else if (sel) { b.classList.add('wrong'); } if (sel !== c) ok = false; });
+      record(ok);
+      finish(`<p>${ok ? '✅ Correct!' : '❌ Not quite.'} ${q.explain || ''}</p>`);
+    };
+  } else if (q.type === 'match') {
+    const L = q.pairs.map((p, i) => ({ t: p[0], i })), R = shuffle(q.pairs.map((p, i) => ({ t: p[1], i })));
+    body.innerHTML = `${sec}<div class="prompt">${q.prompt}</div><div class="match"><div class="col">${L.map(x => `<button class="opt m" data-side="L" data-i="${x.i}">${esc(x.t)}</button>`).join('')}</div><div class="col">${R.map(x => `<button class="opt m" data-side="R" data-i="${x.i}">${esc(x.t)}</button>`).join('')}</div></div>`;
+    let selL = null, firstTry = 0, matched = 0; const tried = new Set();
+    $('.match', body).onclick = e => {
+      const b = e.target.closest('.opt'); if (!b || b.disabled) return;
+      if (b.dataset.side === 'L') { $$('.opt[data-side=L]', body).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); selL = b; speak(b.textContent); return; }
+      if (!selL) { b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 400); return; }
+      if (b.dataset.i === selL.dataset.i) {
+        if (!tried.has(selL.dataset.i)) { firstTry++; logAnswer('q|reply|' + q.pairs[+selL.dataset.i][0], true); }
+        [b, selL].forEach(x => { x.disabled = true; x.classList.remove('sel'); x.classList.add('right'); });
+        speak(b.textContent); selL = null; matched++;
+        if (matched === q.pairs.length) { const pts = firstTry; record(pts === q.pairs.length, pts, q.pairs.length); finish(`<p>${firstTry}/${q.pairs.length} matched on the first try.</p>`); }
+      } else { if (!tried.has(selL.dataset.i)) logAnswer('q|reply|' + q.pairs[+selL.dataset.i][0], false); tried.add(selL.dataset.i); b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 500); }
+    };
+  } else if (q.type === 'write') {
+    const w = q.word, n = hanChars(w.h).length;
+    body.innerHTML = `${sec}<div class="prompt"><p class="q">Write the hanzi:</p><p class="big-m">${esc(w.p)} ${audioBtn(w.h)}</p><p class="muted">${esc(w.m)}</p></div>
+      <div class="progress-chars" id="pc">${hanChars(w.h).map((c, k) => `<span class="${k ? '' : 'cur'}">？</span>`).join('')}</div>
+      <div class="row center tight"><button class="btn small" id="hint">💡 Show strokes</button><button class="btn small" id="giveup">I don't know</button></div>
+      <div class="grid-box write-box" id="wbox"><svg class="grid" viewBox="0 0 100 100" aria-hidden="true"><path d="M0 0L100 100M100 0L0 100M50 0V100M0 50H100"/></svg><div id="wtarget"></div></div>
+      <p class="stroke-msg" id="smsg" aria-live="polite"></p>`;
+    let over = false;
+    const end = (ok, msg) => { if (over) return; over = true; $('.row.center', body)?.remove(); record(ok); finish(`<p>${ok ? '✅' : '❌'} ${msg} <b class="opt-h">${esc(w.h)}</b> ${esc(w.p)}</p>`); };
+    writeWord($('#wtarget'), $('#wbox'), w, {
+      outline: false,
+      onChar: (k, c, m) => { const s = $$('#pc span'); s[k].textContent = c; s[k].className = m ? 'ok-ish' : 'ok'; s[k + 1]?.classList.add('cur'); },
+      onDone: (total, revealed) => end(!revealed && total <= 2 * n, revealed ? 'You used a hint.' : total ? `${total} mistake${total > 1 ? 's' : ''}.` : 'Perfect!'),
+      hintBtn: $('#hint'), msgEl: $('#smsg'),
+    });
+    $('#giveup').onclick = () => { cleanupWriters(); $('#wtarget').innerHTML = `<div class="answer-h">${esc(w.h)}</div>`; end(false, 'Answer:'); };
+  }
+}
+
 async function runQuiz(title, seq, isMock) {
   const token = {}; runQuiz.token = token;
   let qi = 0; const results = [], seen = new Set(); // results: {section, ok, pts, max}
@@ -850,7 +929,7 @@ async function runQuiz(title, seq, isMock) {
     if (runQuiz.token !== token) return;
     qi++;
     if (!q) return next();
-    renderQ(q, (ok, pts = ok ? 1 : 0, max = 1) => { results.push({ section: q.section, ok, pts, max }); });
+    renderQ(q, (ok, pts = ok ? 1 : 0, max = 1) => { if (q.mk) logAnswer(q.mk, ok); results.push({ section: q.section, ok, pts, max }); });
   };
   const renderQ = (q, record) => {
     const body = $('#qbody');
@@ -860,61 +939,7 @@ async function runQuiz(title, seq, isMock) {
       body.appendChild(fb); $('#qnext').onclick = next; $('#qnext').focus({ preventScroll: true });
       fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     };
-    const sec = isMock && q.section ? `<p class="eyebrow">${esc(q.section)}</p>` : '';
-    if (q.type === 'mcq') {
-      body.innerHTML = `${sec}<div class="prompt">${q.prompt}</div><div class="opts ${q.cols === 2 ? 'c2' : q.cols === 4 ? 'c4' : ''}">${q.options.map((o, i) => `<button class="opt" data-i="${i}">${o.html}</button>`).join('')}</div>`;
-      if (q.autoSay) setTimeout(() => speak(q.autoSay), 250);
-      $('.opts', body).onclick = e => {
-        const b = e.target.closest('.opt'); if (!b || body.dataset.done) return; body.dataset.done = 1;
-        const o = q.options[+b.dataset.i];
-        $$('.opt', body).forEach((x, i) => { x.disabled = true; if (q.options[i].correct) x.classList.add('right'); });
-        if (!o.correct) b.classList.add('wrong');
-        record(o.correct);
-        if (q.say) speak(q.say);
-        finish(`<p>${o.correct ? '✅ Correct!' : '❌ Not quite.'} ${q.explain || ''}</p>${q.after || ''}`);
-      };
-    } else if (q.type === 'multi') {
-      body.innerHTML = `${sec}<div class="prompt">${q.prompt}</div><div class="opts c4 multi">${q.items.map((o, i) => `<button class="opt opt-h" data-i="${i}" aria-pressed="false">${o.h}</button>`).join('')}</div><button class="btn primary wide" id="check">Check</button>`;
-      $('.opts', body).onclick = e => { const b = e.target.closest('.opt'); if (!b || body.dataset.done) return; const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); b.classList.toggle('sel', on); };
-      $('#check').onclick = () => {
-        if (body.dataset.done) return; body.dataset.done = 1; $('#check').remove();
-        let ok = true;
-        $$('.opt', body).forEach((b, i) => { const sel = b.classList.contains('sel'), c = q.items[i].correct; b.disabled = true; if (c) b.classList.add(sel ? 'right' : 'missed'); else if (sel) { b.classList.add('wrong'); } if (sel !== c) ok = false; });
-        record(ok);
-        finish(`<p>${ok ? '✅ Correct!' : '❌ Not quite.'} ${q.explain || ''}</p>`);
-      };
-    } else if (q.type === 'match') {
-      const L = q.pairs.map((p, i) => ({ t: p[0], i })), R = shuffle(q.pairs.map((p, i) => ({ t: p[1], i })));
-      body.innerHTML = `${sec}<div class="prompt">${q.prompt}</div><div class="match"><div class="col">${L.map(x => `<button class="opt m" data-side="L" data-i="${x.i}">${esc(x.t)}</button>`).join('')}</div><div class="col">${R.map(x => `<button class="opt m" data-side="R" data-i="${x.i}">${esc(x.t)}</button>`).join('')}</div></div>`;
-      let selL = null, firstTry = 0, matched = 0; const tried = new Set();
-      $('.match', body).onclick = e => {
-        const b = e.target.closest('.opt'); if (!b || b.disabled) return;
-        if (b.dataset.side === 'L') { $$('.opt[data-side=L]', body).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); selL = b; speak(b.textContent); return; }
-        if (!selL) { b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 400); return; }
-        if (b.dataset.i === selL.dataset.i) {
-          if (!tried.has(selL.dataset.i)) firstTry++;
-          [b, selL].forEach(x => { x.disabled = true; x.classList.remove('sel'); x.classList.add('right'); });
-          speak(b.textContent); selL = null; matched++;
-          if (matched === q.pairs.length) { const pts = firstTry; record(pts === q.pairs.length, pts, q.pairs.length); finish(`<p>${firstTry}/${q.pairs.length} matched on the first try.</p>`); }
-        } else { tried.add(selL.dataset.i); b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 500); }
-      };
-    } else if (q.type === 'write') {
-      const w = q.word, n = hanChars(w.h).length;
-      body.innerHTML = `${sec}<div class="prompt"><p class="q">Write the hanzi:</p><p class="big-m">${esc(w.p)} ${audioBtn(w.h)}</p><p class="muted">${esc(w.m)}</p></div>
-        <div class="progress-chars" id="pc">${hanChars(w.h).map((c, k) => `<span class="${k ? '' : 'cur'}">？</span>`).join('')}</div>
-        <div class="row center tight"><button class="btn small" id="hint">💡 Show strokes</button><button class="btn small" id="giveup">I don't know</button></div>
-        <div class="grid-box write-box" id="wbox"><svg class="grid" viewBox="0 0 100 100" aria-hidden="true"><path d="M0 0L100 100M100 0L0 100M50 0V100M0 50H100"/></svg><div id="wtarget"></div></div>
-        <p class="stroke-msg" id="smsg" aria-live="polite"></p>`;
-      let over = false;
-      const end = (ok, msg) => { if (over) return; over = true; $('.row.center', body)?.remove(); record(ok); finish(`<p>${ok ? '✅' : '❌'} ${msg} <b class="opt-h">${esc(w.h)}</b> ${esc(w.p)}</p>`); };
-      writeWord($('#wtarget'), $('#wbox'), w, {
-        outline: false,
-        onChar: (k, c, m) => { const s = $$('#pc span'); s[k].textContent = c; s[k].className = m ? 'ok-ish' : 'ok'; s[k + 1]?.classList.add('cur'); },
-        onDone: (total, revealed) => end(!revealed && total <= 2 * n, revealed ? 'You used a hint.' : total ? `${total} mistake${total > 1 ? 's' : ''}.` : 'Perfect!'),
-        hintBtn: $('#hint'), msgEl: $('#smsg'),
-      });
-      $('#giveup').onclick = () => { cleanupWriters(); $('#wtarget').innerHTML = `<div class="answer-h">${esc(w.h)}</div>`; end(false, 'Answer:'); };
-    }
+    drawQ(q, body, isMock && q.section ? `<p class="eyebrow">${esc(q.section)}</p>` : '', record, finish);
   };
   const summary = () => {
     const pts = results.reduce((s, r) => s + r.pts, 0), max = results.reduce((s, r) => s + r.max, 0);
@@ -924,7 +949,7 @@ async function runQuiz(title, seq, isMock) {
     const hist = store.get('history', []); hist.push({ t: Date.now(), title, pct }); store.set('history', hist.slice(-50));
     view().innerHTML = `<div class="done"><h1>${pct >= 90 ? '🏆' : pct >= 70 ? '🎉' : '💪'} ${pct}%</h1><p>${pts} / ${max} points</p>
       ${isMock ? `<table class="secs">${Object.entries(bySec).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${v.pts}/${v.max}</td></tr>`).join('')}</table>` : ''}
-      <div class="row center"><button class="btn primary" id="again">Try again</button><a class="btn" href="#/quiz">All drills</a></div></div>`;
+      <div class="row center"><button class="btn primary" id="again">Try again</button><a class="btn" href="#/quiz">All drills</a>${misLink()}</div></div>`;
     $('#again').onclick = () => render();
   };
   next();
@@ -1022,7 +1047,7 @@ function toast(msg) {
 // Progress is always saved on the device first. When signed in, it is also mirrored to
 // Firestore at users/{uid} and merged with what other devices uploaded.
 const FB_VERSION = '10.12.2';
-const SYNC_KEYS = new Set(['srs', 'charStats', 'custom', 'history', 'gStars']);
+const SYNC_KEYS = new Set(['srs', 'charStats', 'custom', 'history', 'gStars', 'mistakes']);
 const cloud = { ready: false, user: undefined, auth: null, db: null, unsub: null, timer: null, lastSync: 0, first: true };
 function onLocalChange(k) {
   if (k === 'custom') { store.silent = true; store.set('customT', Date.now()); store.silent = false; }
@@ -1055,7 +1080,7 @@ async function initCloud() {
 }
 const stableStr = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, key) => (o[key] = x[key], o), {}) : x);
 function localData() {
-  return { srs, charStats, gStars, custom: customWords(), customT: store.get('customT', 0), history: store.get('history', []) };
+  return { srs, charStats, gStars, mistakes, custom: customWords(), customT: store.get('customT', 0), history: store.get('history', []) };
 }
 function mergeCloud(c) {
   const s = { ...srs };
@@ -1067,6 +1092,8 @@ function mergeCloud(c) {
   for (const [ch, v] of Object.entries(c.charStats || {})) if (!cs[ch] || v.n > cs[ch].n) cs[ch] = v;
   const gs = { ...gStars };
   for (const [id, v] of Object.entries(c.gStars || {})) if (gs[id] == null || v > gs[id]) gs[id] = v;
+  const ms = { ...mistakes }; // the newer entry wins
+  for (const [k, v] of Object.entries(c.mistakes || {})) { const l = ms[k]; if (!l || v.t > l.t || (v.t === l.t && (v.ok > l.ok || (v.ok === l.ok && v.n > l.n)))) ms[k] = v; }
   let custom = customWords(), customT = store.get('customT', 0);
   const cc = c.custom || [];
   if (cloud.first) { // first sync on this device: keep words from both sides
@@ -1076,9 +1103,9 @@ function mergeCloud(c) {
   } else if ((c.customT || 0) > customT) { custom = cc; customT = c.customT; }
   const hist = [...store.get('history', []), ...(c.history || [])].filter((h, i, a) => a.findIndex(x => x.t === h.t) === i).sort((a, b) => a.t - b.t).slice(-50);
   const before = stableStr(localData());
-  srs = s; charStats = cs; gStars = gs;
+  srs = s; charStats = cs; gStars = gs; mistakes = ms;
   store.silent = true;
-  store.set('srs', srs); store.set('charStats', charStats); store.set('gStars', gStars); store.set('custom', custom); store.set('customT', customT); store.set('history', hist);
+  store.set('srs', srs); store.set('charStats', charStats); store.set('gStars', gStars); store.set('mistakes', mistakes); store.set('custom', custom); store.set('customT', customT); store.set('history', hist);
   store.silent = false;
   return before !== stableStr(localData());
 }
@@ -1088,7 +1115,7 @@ function startSync(u) {
   cloud.unsub = ref.onSnapshot(snap => {
     const c = snap.exists ? snap.data() : {};
     const changed = mergeCloud(c);
-    const cloudStr = stableStr({ srs: c.srs || {}, charStats: c.charStats || {}, gStars: c.gStars || {}, custom: c.custom || [], customT: c.customT || 0, history: c.history || [] });
+    const cloudStr = stableStr({ srs: c.srs || {}, charStats: c.charStats || {}, gStars: c.gStars || {}, mistakes: c.mistakes || {}, custom: c.custom || [], customT: c.customT || 0, history: c.history || [] });
     if (cloudStr !== stableStr(localData())) schedulePush(cloud.first ? 0 : 1500);
     cloud.first = false;
     if (!snap.metadata.hasPendingWrites) cloud.lastSync = Date.now();
